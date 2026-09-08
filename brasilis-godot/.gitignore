@@ -12,3 +12,8 @@ export.cfg
 .DS_Store
 web-build-*.png
 
+
+# capturas e artefatos de validação (não fazem parte do jogo)
+capturas/
+web-build-*.png.import
+*.pdf
