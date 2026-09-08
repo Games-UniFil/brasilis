@@ -4,6 +4,7 @@ Gera o PDF de status de desenvolvimento do Desafio Brasilis para entrega
 
 Uso: python3 tools/gerar_pdf_relatorio.py
 """
+from pathlib import Path
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import cm
 from reportlab.lib import colors
@@ -14,12 +15,14 @@ from reportlab.platypus import (
 )
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
 
+RAIZ = Path(__file__).resolve().parent.parent
+
 VERDE = colors.HexColor("#1b4332")
 VERDE_CLARO = colors.HexColor("#2d6a4f")
 DOURADO = colors.HexColor("#d4a017")
 CINZA = colors.HexColor("#444444")
 
-OUT = "/home/claude/brasilis-godot/Relatorio_Desafio_Brasilis.pdf"
+OUT = str(RAIZ / "Relatorio_Desafio_Brasilis.pdf")
 
 styles = getSampleStyleSheet()
 styles.add(ParagraphStyle("TituloCapa", parent=styles["Title"], fontSize=24,

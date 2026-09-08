@@ -9,11 +9,14 @@ imagens usadas na documentação.
 Uso:  cd web-build && python3 -m http.server 8934 &
       python3 tools/test_web_playthrough.py
 """
+from pathlib import Path
 import time
 from playwright.sync_api import sync_playwright
 
+RAIZ = Path(__file__).resolve().parent.parent
+
 URL = "http://localhost:8934/index.html"
-SAIDA = "/home/claude/brasilis-godot/capturas"
+SAIDA = str(RAIZ / "capturas")
 LARGURA, ALTURA = 720, 1280
 
 # Posições em coordenadas do jogo (o viewport do navegador tem o mesmo tamanho

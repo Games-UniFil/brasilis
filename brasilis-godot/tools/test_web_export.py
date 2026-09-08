@@ -5,12 +5,15 @@ captura erros de console e tira um screenshot para inspeção visual.
 
 Uso: python3 tools/test_web_export.py
 """
+from pathlib import Path
 import sys
 import time
 from playwright.sync_api import sync_playwright
 
+RAIZ = Path(__file__).resolve().parent.parent
+
 URL = "http://localhost:8934/index.html"
-SCREENSHOT = "/home/claude/brasilis-godot/web-build-screenshot.png"
+SCREENSHOT = str(RAIZ / "web-build-screenshot.png")
 
 erros = []
 logs = []
