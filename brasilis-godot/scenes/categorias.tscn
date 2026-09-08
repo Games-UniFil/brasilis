@@ -1,81 +1,116 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/categorias.gd" id="1_5rloo"]
+[ext_resource type="Script" path="res://scripts/categorias.gd" id="1_lk2ir"]
+[ext_resource type="Texture2D" path="res://assets/patterns/ondas.svg" id="2_jdat4"]
+[ext_resource type="Texture2D" path="res://assets/icons/seta_esq.svg" id="3_2q3i6"]
 
-[node name="Categorias" type="Control" unique_id=1415906010]
+[sub_resource type="Gradient" id="Gradient_0a6vf"]
+colors = PackedColorArray(0.06666667, 0.627451, 0.32156864, 1, 0.015686275, 0.2, 0.10980392, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_nf8wn"]
+gradient = SubResource("Gradient_0a6vf")
+width = 720
+height = 1280
+fill_from = Vector2(0.15, 0)
+fill_to = Vector2(0.85, 1)
+
+[node name="Categorias" type="Control" unique_id=1043165635]
 layout_mode = 3
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-script = ExtResource("1_5rloo")
+script = ExtResource("1_lk2ir")
 
-[node name="Background" type="ColorRect" parent="." unique_id=709286408]
+[node name="Fundo" type="TextureRect" parent="." unique_id=1240784288]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.105882354, 0.36862746, 0.24705882, 1)
+texture = SubResource("GradientTexture2D_nf8wn")
+expand_mode = 1
 
-[node name="Margem" type="MarginContainer" parent="." unique_id=1923549541]
+[node name="Ondas" type="TextureRect" parent="." unique_id=930585179]
+modulate = Color(1, 1, 1, 0.032)
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-theme_override_constants/margin_left = 32
-theme_override_constants/margin_top = 32
-theme_override_constants/margin_right = 32
-theme_override_constants/margin_bottom = 32
+texture = ExtResource("2_jdat4")
+expand_mode = 1
+stretch_mode = 6
 
-[node name="@VBoxContainer@16" type="VBoxContainer" parent="Margem" unique_id=24407717]
+[node name="Margem" type="MarginContainer" parent="." unique_id=28262654]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 120
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 40
+
+[node name="Caixa" type="VBoxContainer" parent="Margem" unique_id=1252560634]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 14
 
-[node name="@Control@17" type="Control" parent="Margem/@VBoxContainer@16" unique_id=859065962]
-custom_minimum_size = Vector2(0, 48)
+[node name="LblTituloTela" type="Label" parent="Margem/Caixa" unique_id=292337384]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TituloTela"
+text = "Escolha a categoria"
+horizontal_alignment = 1
+autowrap_mode = 3
+metadata/nome_unico = true
+
+[node name="LblSubtitulo" type="Label" parent="Margem/Caixa" unique_id=1780957694]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Subtitulo"
+text = "Ou jogue com perguntas de todas elas"
+horizontal_alignment = 1
+autowrap_mode = 3
+metadata/nome_unico = true
+
+[node name="Espaco" type="Control" parent="Margem/Caixa" unique_id=919249219]
+custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="@Label@18" type="Label" parent="Margem/@VBoxContainer@16" unique_id=1074736737]
+[node name="CategoriasContainer" type="VBoxContainer" parent="Margem/Caixa" unique_id=122884908]
+unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(1, 0.8352941, 0.2901961, 1)
-text = "ESCOLHA A CATEGORIA"
-horizontal_alignment = 1
-autowrap_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+metadata/nome_unico = true
 
-[node name="@Label@19" type="Label" parent="Margem/@VBoxContainer@16" unique_id=703387812]
-layout_mode = 2
-theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(0.9607843, 0.9607843, 0.9411765, 1)
-text = "Selecione uma categoria ou jogue com perguntas de todas!"
-horizontal_alignment = 1
-autowrap_mode = 2
-
-[node name="@ScrollContainer@22" type="ScrollContainer" parent="Margem/@VBoxContainer@16" unique_id=382079099]
+[node name="@Control@19" type="Control" parent="Margem/Caixa" unique_id=178710461]
 layout_mode = 2
 size_flags_vertical = 3
+mouse_filter = 2
 
-[node name="CategoriasContainer" type="VBoxContainer" parent="Margem/@VBoxContainer@16/@ScrollContainer@22" unique_id=59313569]
+[node name="BtnMix" type="Button" parent="Margem/Caixa" unique_id=693530775]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 82)
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 12
+theme_type_variation = &"BotaoPrimario"
+theme_override_font_sizes/font_size = 24
+text = "MIX — todas as categorias"
+metadata/nome_unico = true
 
-[node name="BtnMix" type="Button" parent="Margem/@VBoxContainer@16" unique_id=874424181]
+[node name="BtnVoltar" type="Button" parent="." unique_id=1637896785]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 70)
-layout_mode = 2
-theme_override_font_sizes/font_size = 16
-text = "🎲  MIX — Todas as Categorias"
-
-[node name="BtnVoltar" type="Button" parent="." unique_id=923801861]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 44)
+custom_minimum_size = Vector2(124, 46)
 layout_mode = 0
-offset_left = 24.0
-offset_top = 24.0
-offset_right = 24.0
-offset_bottom = 24.0
-theme_override_font_sizes/font_size = 16
-text = "← Voltar"
+offset_left = 36.0
+offset_top = 30.0
+offset_right = 36.0
+offset_bottom = 30.0
+theme_type_variation = &"BotaoFantasma"
+theme_override_colors/icon_normal_color = Color(1, 0.972549, 0.90588236, 1)
+theme_override_colors/icon_pressed_color = Color(1, 0.972549, 0.90588236, 1)
+theme_override_colors/icon_hover_color = Color(1, 0.972549, 0.90588236, 1)
+theme_override_constants/icon_max_width = 20
+text = "Voltar"
+icon = ExtResource("3_2q3i6")
+metadata/nome_unico = true

@@ -1,98 +1,281 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/resultado.gd" id="1_ivjra"]
+[ext_resource type="Script" path="res://scripts/resultado.gd" id="1_vsn88"]
+[ext_resource type="Texture2D" path="res://assets/patterns/ondas.svg" id="2_hyfmf"]
+[ext_resource type="Texture2D" path="res://assets/patterns/bandeirinhas.svg" id="3_vf1nm"]
+[ext_resource type="Texture2D" path="res://assets/icons/trofeu.svg" id="4_fu0q7"]
+[ext_resource type="Texture2D" path="res://assets/icons/certo.svg" id="5_55jdv"]
+[ext_resource type="Texture2D" path="res://assets/icons/alvo.svg" id="6_eewf8"]
+[ext_resource type="Texture2D" path="res://assets/icons/play.svg" id="7_neati"]
 
-[node name="Resultado" type="Control" unique_id=1080667173]
+[sub_resource type="Gradient" id="Gradient_ew4s6"]
+colors = PackedColorArray(0.06666667, 0.627451, 0.32156864, 1, 0.015686275, 0.2, 0.10980392, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_r1qqx"]
+gradient = SubResource("Gradient_ew4s6")
+width = 720
+height = 1280
+fill_from = Vector2(0.15, 0)
+fill_to = Vector2(0.85, 1)
+
+[node name="Resultado" type="Control" unique_id=521299861]
 layout_mode = 3
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-script = ExtResource("1_ivjra")
+script = ExtResource("1_vsn88")
 
-[node name="Background" type="ColorRect" parent="." unique_id=92637965]
+[node name="Fundo" type="TextureRect" parent="." unique_id=1995655439]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.105882354, 0.36862746, 0.24705882, 1)
+texture = SubResource("GradientTexture2D_r1qqx")
+expand_mode = 1
 
-[node name="@CenterContainer@51" type="CenterContainer" parent="." unique_id=1867933845]
+[node name="Ondas" type="TextureRect" parent="." unique_id=1571681834]
+modulate = Color(1, 1, 1, 0.032)
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("2_hyfmf")
+expand_mode = 1
+stretch_mode = 6
 
-[node name="@VBoxContainer@52" type="VBoxContainer" parent="@CenterContainer@51" unique_id=312831126]
-custom_minimum_size = Vector2(320, 0)
+[node name="Bandeirinhas" type="TextureRect" parent="." unique_id=1108569444]
+layout_mode = 0
+anchor_right = 1.0
+offset_bottom = 92.0
+mouse_filter = 2
+texture = ExtResource("3_vf1nm")
+expand_mode = 1
+
+[node name="Margem" type="MarginContainer" parent="." unique_id=1590785472]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 120
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 44
+
+[node name="Caixa" type="VBoxContainer" parent="Margem" unique_id=2081630953]
 layout_mode = 2
-theme_override_constants/separation = 14
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
 
-[node name="LblTitulo" type="Label" parent="@CenterContainer@51/@VBoxContainer@52" unique_id=1235551127]
+[node name="@HBoxContainer@54" type="HBoxContainer" parent="Margem/Caixa" unique_id=648776339]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="SeloResultado" type="PanelContainer" parent="Margem/Caixa/@HBoxContainer@54" unique_id=813729608]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(116, 116)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"BadgeAmarelo"
+metadata/nome_unico = true
+
+[node name="@Label@55" type="Label" parent="Margem/Caixa/@HBoxContainer@54/SeloResultado" unique_id=1698183281]
+layout_mode = 2
+theme_type_variation = &"BadgeTexto"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="IconeResultado" type="TextureRect" parent="Margem/Caixa/@HBoxContainer@54/SeloResultado" unique_id=2069478429]
+unique_name_in_owner = true
+modulate = Color(0, 0.15294118, 0.4627451, 1)
+custom_minimum_size = Vector2(62, 62)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("4_fu0q7")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LblTitulo" type="Label" parent="Margem/Caixa" unique_id=287295628]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
-theme_override_colors/font_color = Color(1, 0.8352941, 0.2901961, 1)
-text = "🏆 Excelente!"
+theme_type_variation = &"TituloTela"
+text = "Excelente!"
 horizontal_alignment = 1
-autowrap_mode = 2
+autowrap_mode = 3
+metadata/nome_unico = true
 
-[node name="LblAcertos" type="Label" parent="@CenterContainer@51/@VBoxContainer@52" unique_id=295563143]
+[node name="LblMensagem" type="Label" parent="Margem/Caixa" unique_id=528872714]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
-theme_override_colors/font_color = Color(0.9607843, 0.9607843, 0.9411765, 1)
-text = "0 / 5"
+theme_type_variation = &"Subtitulo"
+text = "Mensagem"
 horizontal_alignment = 1
-autowrap_mode = 2
+autowrap_mode = 3
+metadata/nome_unico = true
 
-[node name="LblPontos" type="Label" parent="@CenterContainer@51/@VBoxContainer@52" unique_id=1580694627]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(1, 0.8352941, 0.2901961, 1)
-text = "0 pontos"
-horizontal_alignment = 1
-autowrap_mode = 2
-
-[node name="LblPorcentagem" type="Label" parent="@CenterContainer@51/@VBoxContainer@52" unique_id=608534471]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.9607843, 0.9607843, 0.9411765, 1)
-text = "0%"
-horizontal_alignment = 1
-autowrap_mode = 2
-
-[node name="LblMensagem" type="Label" parent="@CenterContainer@51/@VBoxContainer@52" unique_id=191436115]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(0.9607843, 0.9607843, 0.9411765, 1)
-text = "Mensagem de incentivo"
-horizontal_alignment = 1
-autowrap_mode = 2
-
-[node name="@Control@58" type="Control" parent="@CenterContainer@51/@VBoxContainer@52" unique_id=977013781]
+[node name="Espaco" type="Control" parent="Margem/Caixa" unique_id=500937808]
 custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="BtnJogarNovamente" type="Button" parent="@CenterContainer@51/@VBoxContainer@52" unique_id=1456757361]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 56)
+[node name="CardPontos" type="PanelContainer" parent="Margem/Caixa" unique_id=1100234052]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
-text = "🔄  Jogar Novamente"
+mouse_filter = 2
+theme_type_variation = &"CardEscuro"
 
-[node name="BtnVerRanking" type="Button" parent="@CenterContainer@51/@VBoxContainer@52" unique_id=617804518]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 56)
+[node name="@VBoxContainer@59" type="VBoxContainer" parent="Margem/Caixa/CardPontos" unique_id=674125901]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
-text = "🏆  Ver Ranking"
+mouse_filter = 2
+theme_override_constants/separation = 2
 
-[node name="BtnVoltarHome" type="Button" parent="@CenterContainer@51/@VBoxContainer@52" unique_id=2106679338]
+[node name="LblPontos" type="Label" parent="Margem/Caixa/CardPontos/@VBoxContainer@59" unique_id=1973768802]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
-text = "🏠  Início"
+theme_type_variation = &"NumeroGrande"
+text = "0"
+horizontal_alignment = 1
+autowrap_mode = 3
+metadata/nome_unico = true
+
+[node name="@Label@61" type="Label" parent="Margem/Caixa/CardPontos/@VBoxContainer@59" unique_id=137531525]
+layout_mode = 2
+theme_type_variation = &"Legenda"
+text = "pontos nesta rodada"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="@HBoxContainer@62" type="HBoxContainer" parent="Margem/Caixa" unique_id=2138105437]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Stat_LblAcertos" type="PanelContainer" parent="Margem/Caixa/@HBoxContainer@62" unique_id=1090699574]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"CardEscuro"
+
+[node name="@VBoxContainer@63" type="VBoxContainer" parent="Margem/Caixa/@HBoxContainer@62/Stat_LblAcertos" unique_id=1813133646]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="@HBoxContainer@64" type="HBoxContainer" parent="Margem/Caixa/@HBoxContainer@62/Stat_LblAcertos/@VBoxContainer@63" unique_id=419209248]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Icone" type="TextureRect" parent="Margem/Caixa/@HBoxContainer@62/Stat_LblAcertos/@VBoxContainer@63/@HBoxContainer@64" unique_id=794733892]
+modulate = Color(0.18039216, 0.76862746, 0.41960785, 1)
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("5_55jdv")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LblAcertos" type="Label" parent="Margem/Caixa/@HBoxContainer@62/Stat_LblAcertos/@VBoxContainer@63" unique_id=694777141]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"NumeroMedio"
+text = "0 / 0"
+horizontal_alignment = 1
+autowrap_mode = 3
+metadata/nome_unico = true
+
+[node name="@Label@65" type="Label" parent="Margem/Caixa/@HBoxContainer@62/Stat_LblAcertos/@VBoxContainer@63" unique_id=691721247]
+layout_mode = 2
+theme_type_variation = &"Legenda"
+text = "acertos"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Stat_LblPorcentagem" type="PanelContainer" parent="Margem/Caixa/@HBoxContainer@62" unique_id=1989610697]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"CardEscuro"
+
+[node name="@VBoxContainer@66" type="VBoxContainer" parent="Margem/Caixa/@HBoxContainer@62/Stat_LblPorcentagem" unique_id=1626071641]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="@HBoxContainer@67" type="HBoxContainer" parent="Margem/Caixa/@HBoxContainer@62/Stat_LblPorcentagem/@VBoxContainer@66" unique_id=62806501]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Icone" type="TextureRect" parent="Margem/Caixa/@HBoxContainer@62/Stat_LblPorcentagem/@VBoxContainer@66/@HBoxContainer@67" unique_id=9130090]
+modulate = Color(1, 0.83137256, 0, 1)
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("6_eewf8")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LblPorcentagem" type="Label" parent="Margem/Caixa/@HBoxContainer@62/Stat_LblPorcentagem/@VBoxContainer@66" unique_id=1807035548]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"NumeroMedio"
+text = "0%"
+horizontal_alignment = 1
+autowrap_mode = 3
+metadata/nome_unico = true
+
+[node name="@Label@68" type="Label" parent="Margem/Caixa/@HBoxContainer@62/Stat_LblPorcentagem/@VBoxContainer@66" unique_id=1455530167]
+layout_mode = 2
+theme_type_variation = &"Legenda"
+text = "aproveitamento"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="@Control@69" type="Control" parent="Margem/Caixa" unique_id=2034230694]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BtnJogarNovamente" type="Button" parent="Margem/Caixa" unique_id=565517977]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 78)
+layout_mode = 2
+theme_type_variation = &"BotaoPrimario"
+theme_override_colors/icon_normal_color = Color(0, 0.15294118, 0.4627451, 1)
+theme_override_colors/icon_pressed_color = Color(0, 0.15294118, 0.4627451, 1)
+theme_override_colors/icon_hover_color = Color(0, 0.15294118, 0.4627451, 1)
+theme_override_constants/icon_max_width = 32
+text = "Jogar de novo"
+icon = ExtResource("7_neati")
+alignment = 0
+metadata/nome_unico = true
+
+[node name="BtnVerRanking" type="Button" parent="Margem/Caixa" unique_id=1256973355]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+theme_override_colors/icon_normal_color = Color(1, 0.83137256, 0, 1)
+theme_override_colors/icon_pressed_color = Color(1, 0.83137256, 0, 1)
+theme_override_colors/icon_hover_color = Color(1, 0.83137256, 0, 1)
+theme_override_constants/icon_max_width = 28
+text = "Ver ranking"
+icon = ExtResource("4_fu0q7")
+alignment = 0
+metadata/nome_unico = true
+
+[node name="BtnVoltarHome" type="Button" parent="Margem/Caixa" unique_id=356867775]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+theme_type_variation = &"BotaoFantasma"
+text = "Voltar ao início"
+metadata/nome_unico = true

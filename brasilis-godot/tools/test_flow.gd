@@ -39,6 +39,10 @@ func _assert(cond: bool, msg: String) -> void:
 
 
 func _run() -> void:
+	# animação e fade de transição desligados: o teste mede estado e posição,
+	# não pode ficar perseguindo alvo em movimento
+	Anim.ativado = false
+	GameData.duracao_transicao = 0.0
 	print("== Teste de fluxo completo — Desafio Brasilis ==")
 	var arvore := get_tree()
 	var raiz := arvore.root

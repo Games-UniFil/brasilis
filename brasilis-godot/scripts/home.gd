@@ -1,6 +1,8 @@
 extends Control
-## Tela Inicial — título, indicador de streak e navegação principal.
+## Tela Inicial — marca, indicador de streak e navegação principal.
 
+@onready var lbl_titulo: Label = %LblTitulo
+@onready var lbl_subtitulo: Label = %LblSubtitulo
 @onready var streak_label: Label = %StreakLabel
 @onready var painel_nome: Control = %PainelNome
 @onready var nome_input: LineEdit = %NomeInput
@@ -20,9 +22,15 @@ func _ready() -> void:
 	_atualizar_streak()
 	painel_nome.visible = not GameData.tem_nome_jogador()
 
+	# entrada em cascata: a tela "monta" na frente do jogador
+	Anim.entrada_em_cascata([lbl_titulo, lbl_subtitulo, btn_jogar, btn_ranking, btn_perfil], 0.07)
+	if painel_nome.visible:
+		nome_input.grab_focus()
+
 
 func _atualizar_streak() -> void:
-	streak_label.text = "🔥 %d dias" % int(GameData.jogador.get("streak_atual", 0))
+	var dias := int(GameData.jogador.get("streak_atual", 0))
+	streak_label.text = "%d %s" % [dias, "dia" if dias == 1 else "dias"]
 
 
 func _on_confirmar_nome_pressed() -> void:
@@ -31,6 +39,7 @@ func _on_confirmar_nome_pressed() -> void:
 		nome = "Jogador"
 	GameData.definir_nome_jogador(nome)
 	painel_nome.visible = false
+	Anim.pulsar(btn_jogar, 1.06)
 
 
 func _on_jogar_pressed() -> void:

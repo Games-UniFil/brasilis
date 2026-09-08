@@ -1,77 +1,129 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/ranking.gd" id="1_tmhu6"]
+[ext_resource type="Script" path="res://scripts/ranking.gd" id="1_5masu"]
+[ext_resource type="Texture2D" path="res://assets/patterns/ondas.svg" id="2_47i67"]
+[ext_resource type="Texture2D" path="res://assets/icons/trofeu.svg" id="3_lxf5l"]
+[ext_resource type="Texture2D" path="res://assets/icons/seta_esq.svg" id="4_wgolm"]
 
-[node name="Ranking" type="Control" unique_id=630362630]
+[sub_resource type="Gradient" id="Gradient_l2su2"]
+colors = PackedColorArray(0.06666667, 0.627451, 0.32156864, 1, 0.015686275, 0.2, 0.10980392, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_6w35i"]
+gradient = SubResource("Gradient_l2su2")
+width = 720
+height = 1280
+fill_from = Vector2(0.15, 0)
+fill_to = Vector2(0.85, 1)
+
+[node name="Ranking" type="Control" unique_id=1151544168]
 layout_mode = 3
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-script = ExtResource("1_tmhu6")
+script = ExtResource("1_5masu")
 
-[node name="Background" type="ColorRect" parent="." unique_id=447422491]
+[node name="Fundo" type="TextureRect" parent="." unique_id=788208818]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.105882354, 0.36862746, 0.24705882, 1)
+texture = SubResource("GradientTexture2D_6w35i")
+expand_mode = 1
 
-[node name="Margem" type="MarginContainer" parent="." unique_id=1115426599]
+[node name="Ondas" type="TextureRect" parent="." unique_id=1238227173]
+modulate = Color(1, 1, 1, 0.032)
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-theme_override_constants/margin_left = 32
-theme_override_constants/margin_top = 32
-theme_override_constants/margin_right = 32
-theme_override_constants/margin_bottom = 32
+texture = ExtResource("2_47i67")
+expand_mode = 1
+stretch_mode = 6
 
-[node name="@VBoxContainer@62" type="VBoxContainer" parent="Margem" unique_id=1825451047]
+[node name="Margem" type="MarginContainer" parent="." unique_id=1446482071]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 120
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 40
+
+[node name="Caixa" type="VBoxContainer" parent="Margem" unique_id=981666967]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 14
 
-[node name="@Control@63" type="Control" parent="Margem/@VBoxContainer@62" unique_id=585393726]
-custom_minimum_size = Vector2(0, 48)
+[node name="@HBoxContainer@73" type="HBoxContainer" parent="Margem/Caixa" unique_id=1613758981]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Icone" type="TextureRect" parent="Margem/Caixa/@HBoxContainer@73" unique_id=427619995]
+modulate = Color(1, 0.83137256, 0, 1)
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_lxf5l")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="@Label@74" type="Label" parent="Margem/Caixa/@HBoxContainer@73" unique_id=1080917223]
+layout_mode = 2
+theme_type_variation = &"TituloTela"
+text = "Ranking local"
+
+[node name="@Label@75" type="Label" parent="Margem/Caixa" unique_id=1613469398]
+layout_mode = 2
+theme_type_variation = &"Subtitulo"
+text = "Melhores pontuações salvas neste dispositivo"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Espaco" type="Control" parent="Margem/Caixa" unique_id=1674925708]
+custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="@Label@64" type="Label" parent="Margem/@VBoxContainer@62" unique_id=1742838677]
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-theme_override_colors/font_color = Color(1, 0.8352941, 0.2901961, 1)
-text = "🏆 RANKING LOCAL"
-horizontal_alignment = 1
-autowrap_mode = 2
-
-[node name="LblVazio" type="Label" parent="Margem/@VBoxContainer@62" unique_id=222196504]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(0.9607843, 0.9607843, 0.9411765, 1)
-text = "Ninguém no ranking ainda.
-Jogue uma rodada para aparecer aqui!"
-horizontal_alignment = 1
-autowrap_mode = 2
-
-[node name="@ScrollContainer@68" type="ScrollContainer" parent="Margem/@VBoxContainer@62" unique_id=460265888]
+[node name="Rolagem" type="ScrollContainer" parent="Margem/Caixa" unique_id=504073395]
 layout_mode = 2
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
-[node name="ListaContainer" type="VBoxContainer" parent="Margem/@VBoxContainer@62/@ScrollContainer@68" unique_id=1554401720]
+[node name="ListaContainer" type="VBoxContainer" parent="Margem/Caixa/Rolagem" unique_id=196561313]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 8
+mouse_filter = 2
+theme_override_constants/separation = 12
+metadata/nome_unico = true
 
-[node name="BtnVoltar" type="Button" parent="." unique_id=2030697422]
+[node name="LblVazio" type="Label" parent="Margem/Caixa" unique_id=1653520038]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 44)
+layout_mode = 2
+theme_type_variation = &"Subtitulo"
+text = "Nenhuma partida registrada ainda.
+Jogue uma rodada para aparecer aqui!"
+horizontal_alignment = 1
+autowrap_mode = 3
+metadata/nome_unico = true
+
+[node name="BtnVoltar" type="Button" parent="." unique_id=792130993]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(124, 46)
 layout_mode = 0
-offset_left = 24.0
-offset_top = 24.0
-offset_right = 24.0
-offset_bottom = 24.0
-theme_override_font_sizes/font_size = 16
-text = "← Voltar"
+offset_left = 36.0
+offset_top = 30.0
+offset_right = 36.0
+offset_bottom = 30.0
+theme_type_variation = &"BotaoFantasma"
+theme_override_colors/icon_normal_color = Color(1, 0.972549, 0.90588236, 1)
+theme_override_colors/icon_pressed_color = Color(1, 0.972549, 0.90588236, 1)
+theme_override_colors/icon_hover_color = Color(1, 0.972549, 0.90588236, 1)
+theme_override_constants/icon_max_width = 20
+text = "Voltar"
+icon = ExtResource("4_wgolm")
+metadata/nome_unico = true

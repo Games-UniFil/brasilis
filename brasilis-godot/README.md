@@ -34,9 +34,13 @@ publicação em apps.unifil.tech, relatório de impacto social.
 ## 3. Estrutura de cenas/arquivos
 
 ```
-project.godot            # config do projeto (autoload, renderer, viewport)
+project.godot            # config do projeto (autoload, renderer, viewport, tema)
 icon.svg                 # ícone do projeto
 data/perguntas.json      # banco de perguntas + categorias (dados do jogo)
+theme/brasilis.tres      # TEMA GLOBAL — paleta, fontes, botões (gerado)
+assets/fonts/            # Baloo 2 (títulos) e Nunito (corpo), ambas SIL OFL
+assets/icons/            # 16 ícones vetoriais próprios (SVG)
+assets/patterns/         # ondas do calçadão + bandeirinhas de festa junina
 assets/images/           # bandeiras, monumentos, personalidades, mapas
 scenes/
   home.tscn              # Tela Inicial
@@ -47,8 +51,11 @@ scenes/
   perfil.tscn               # Estatísticas + conquistas
 scripts/
   autoload/game_data.gd   # Singleton "GameData": estado global e persistência
+  ui/anim.gd              # animações reutilizáveis (class_name Anim)
+  ui/icones.gd            # catálogo de ícones (class_name Icones)
   home.gd, categorias.gd, quiz.gd, resultado.gd, ranking.gd, perfil.gd
 tools/
+  build_theme.gd          # gera theme/brasilis.tres (ferramenta de dev)
   build_scenes.gd         # gera as .tscn por código (ferramenta de dev)
   test_flow.gd/.tscn      # teste de lógica e navegação (ver seção 7)
   test_clicks.gd/.tscn    # teste de clique real do mouse (ver seção 7)
@@ -176,7 +183,34 @@ GitHub Pages efetivamente publica. Ver o passo a passo de ativação no
 próprio repositório (Settings → Pages → Source: branch `master`, pasta
 `/docs`).
 
-## 8. Armadilha de layout — leia antes de mexer nas cenas
+## 7.1 Identidade visual — onde mexer
+
+A direção é **"festivo brasileiro"**: verde saturado de fundo com as ondas do
+calçadão bem discretas, amarelo bandeira como cor de ação, azul profundo para
+texto sobre amarelo, e superfícies creme para tudo que precisa ser lido com
+calma (pergunta, alternativas, cards).
+
+- **Cor, fonte, canto, sombra e estados de botão vivem só em
+  `tools/build_theme.gd`**, que gera `theme/brasilis.tres`. O tema é aplicado
+  ao projeto inteiro (`project.godot` → `gui/theme/custom`), então as cenas
+  não repetem cor nem tamanho de fonte. Mudou o tema, mudou o jogo inteiro.
+- Cada estilo tem um nome (`BotaoPrimario`, `BotaoCard`, `BotaoFantasma`,
+  `CardClaro`, `CardEscuro`, `Chip`, `Badge`, `TituloJogo`, `Pergunta`…) e é
+  aplicado nos nós via `theme_type_variation`.
+- **Nada de emoji na interface.** A fonte embutida não tem esses glifos e eles
+  viram quadradinhos pretos. Use `Icones.criar("nome", tamanho, cor)` ou
+  `Button.icon`; o catálogo está em `scripts/ui/icones.gd`.
+- Animações ficam em `scripts/ui/anim.gd` e respeitam o interruptor global
+  `Anim.ativado` (as suítes de teste desligam).
+
+Para regenerar depois de mexer:
+
+```bash
+godot4 --headless --path . --script tools/build_theme.gd    # tema
+godot4 --headless --path . --script tools/build_scenes.gd   # cenas
+```
+
+## 8. Armadilhas de layout — leia antes de mexer nas cenas
 
 Em Godot, **um `Control` comum nasce com `mouse_filter = STOP`** e captura
 cliques em toda a área que ocupa, mesmo sendo invisível. E, entre nós
@@ -199,11 +233,32 @@ Duas regras adotadas no `build_scenes.gd` para evitar a reincidência:
 Se você adicionar um botão flutuante novo (ex.: um "?" de ajuda no canto),
 adicione-o **depois** do conteúdo e rode o `test_clicks` para confirmar.
 
+Mais três pegadinhas que já custaram bug neste projeto:
+
+3. **Label com quebra automática dentro de `HBoxContainer` encolhe até a
+   largura de UMA letra.** O container respeita o tamanho mínimo do filho, e
+   com `autowrap` esse mínimo é um caractere — o texto vira uma coluna
+   vertical. Em linha, passe `quebrar_linha = false` (foi o que aconteceu com
+   o título "Ranking local" e com o chip de streak).
+4. **Nó ancorado (fora de container) precisa de retângulo explícito.** Sem
+   definir `offset_*`, ele adota o tamanho mínimo e o layout desanda. Foi o
+   caso do chip de streak, que virou um círculo gigante.
+5. **`Button.icon` desenha o SVG no tamanho nativo (64px).** Limite com
+   `add_theme_constant_override("icon_max_width", n)`, senão o ícone domina
+   o botão.
+
+Em Godot, o dono (`owner`) de um nó só pode ser atribuído **depois** de ele
+entrar na árvore com o root como ancestral. Por isso o `build_scenes.gd`
+monta as subárvores soltas, marca os nomes únicos com `_marcar()` e só
+registra tudo no `_add()`, recursivamente.
+
 ## 9. Limitações e melhorias futuras
 
-- **Visual**: layout funcional feito por código (sem arte customizada,
-  fontes próprias ou animações). Para as próximas entregas, vale abrir no
-  editor e refinar visualmente sobre a estrutura já pronta.
+- **Visual**: identidade "festivo brasileiro" implementada — tema global,
+  fontes próprias (Baloo 2 + Nunito), 16 ícones vetoriais, padrões de fundo
+  e animações (transição entre telas, entrada em cascata, feedback de
+  acerto/erro, contadores animados, timer pulsante). O que ainda falta é
+  ilustração autoral e ajuste fino para telas de proporção muito diferente.
 - **Export**: exportação Web/HTML5 concluída e validada (seções 7 e 10).
   Publicação em apps.unifil.tech, se exigida, ainda não foi feita (o
   GitHub Pages cobre a entrega desta etapa).

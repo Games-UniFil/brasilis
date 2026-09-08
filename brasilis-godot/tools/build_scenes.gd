@@ -5,11 +5,32 @@ extends SceneTree
 ##   godot --headless --path . --script tools/build_scenes.gd
 ##
 ## Não faz parte do jogo em si; é uma ferramenta de desenvolvimento.
+##
+## Cores, fontes e cantos NÃO ficam aqui: moram em theme/brasilis.tres, gerado
+## por tools/build_theme.gd. Aqui só existe estrutura e hierarquia. Se você
+## quiser mudar a cara do jogo, comece pelo tema.
+##
+## ⚠ DUAS REGRAS DE OURO (o motivo está na seção 8 do README):
+##  1. Nó que existe só para organizar layout (margem, espaçador, VBox de
+##     fundo, ícone dentro de botão) usa MOUSE_FILTER_IGNORE. Senão ele
+##     engole o clique de quem está atrás.
+##  2. O botão "Voltar" é o ÚLTIMO filho do root. Entre irmãos, quem vem
+##     depois é desenhado por cima e recebe o clique primeiro.
 
-const COR_FUNDO := Color("1B5E3F")
-const COR_FUNDO_CLARO := Color("21734B")
-const COR_DESTAQUE := Color("FFD54A")
-const COR_TEXTO := Color("F5F5F0")
+const VERDE_ESCURO := Color("04331C")
+const VERDE := Color("0B7A3E")
+const VERDE_TOPO := Color("11A052")
+const AMARELO := Color("FFD400")
+const AZUL := Color("002776")
+const LARANJA := Color("FF6B35")
+const CREME := Color("FFF8E7")
+const TEXTO_ESCURO := Color("10281B")
+
+const LARGURA := 720
+const ALTURA := 1280
+const MARGEM_LATERAL := 36
+## espaço reservado no topo para o botão Voltar flutuante não cobrir conteúdo
+const ESPACO_TOPO := 108
 
 
 func _initialize() -> void:
@@ -25,41 +46,42 @@ func _initialize() -> void:
 
 
 # ---------------------------------------------------------------------------
-# Helpers genéricos
+# Helpers de árvore
 # ---------------------------------------------------------------------------
 
+## Marca um nó (ainda fora da árvore) para virar %NomeUnico quando for
+## registrado. Necessário porque `unique_name_in_owner` só vale depois que o
+## nó tem dono, e dono só pode ser atribuído depois de entrar na árvore.
+func _marcar(no: Node, nome: String) -> Node:
+	no.name = nome
+	no.set_meta("nome_unico", true)
+	return no
+
+
+## Atribui o dono a uma subárvore inteira. Godot exige que `root` já seja
+## ancestral do nó no momento da atribuição — por isso isto roda DEPOIS do
+## add_child, nunca antes.
+func _registrar(no: Node, root: Node) -> void:
+	if no != root:
+		no.owner = root
+		if no.has_meta("nome_unico"):
+			no.unique_name_in_owner = true
+	for filho in no.get_children():
+		_registrar(filho, root)
+
+
 func _own(node: Node, root: Node) -> void:
-	node.owner = root
+	_registrar(node, root)
 
 
-func _bg(root: Node, cor: Color) -> ColorRect:
-	var bg := ColorRect.new()
-	bg.name = "Background"
-	bg.color = cor
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(bg)
-	_own(bg, root)
-	return bg
-
-
-func _label(texto: String, tamanho: int = 18, cor: Color = COR_TEXTO, centralizado: bool = true) -> Label:
-	var lbl := Label.new()
-	lbl.text = texto
-	lbl.add_theme_font_size_override("font_size", tamanho)
-	lbl.add_theme_color_override("font_color", cor)
-	if centralizado:
-		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
-	return lbl
-
-
-func _botao(texto: String, tamanho: int = 18, altura: float = 56.0) -> Button:
-	var btn := Button.new()
-	btn.text = texto
-	btn.custom_minimum_size = Vector2(0, altura)
-	btn.add_theme_font_size_override("font_size", tamanho)
-	return btn
+## Adiciona `filho` em `pai` e registra a subárvore inteira na cena.
+## Se `nome_unico` for informado, o nó vira acessível via %Nome nos scripts.
+func _add(pai: Node, filho: Node, root: Node, nome_unico: String = "") -> void:
+	pai.add_child(filho)
+	if nome_unico != "":
+		filho.name = nome_unico
+		filho.set_meta("nome_unico", true)
+	_registrar(filho, root)
 
 
 func _root_control(nome: String, script_path: String) -> Control:
@@ -71,7 +93,7 @@ func _root_control(nome: String, script_path: String) -> Control:
 		push_error("Falha ao carregar script: %s" % script_path)
 	else:
 		root.set_script(script)
-	root.owner = null # é o próprio root, "owner" fica nulo nele mesmo
+	root.owner = null # é o próprio root; o owner dele fica nulo
 	return root
 
 
@@ -88,55 +110,228 @@ func _salvar(root: Node, caminho: String) -> void:
 		print("  ✔ %s" % caminho)
 
 
-func _add(pai: Node, filho: Node, root: Node, nome_unico: String = "") -> void:
-	pai.add_child(filho)
-	_own(filho, root)
-	if nome_unico != "":
-		filho.name = nome_unico
-		filho.unique_name_in_owner = true
+# ---------------------------------------------------------------------------
+# Fundo festivo
+# ---------------------------------------------------------------------------
+
+## Fundo em degradê verde + ondas do calçadão bem sutis por cima.
+## Tudo IGNORE: é decoração, não pode interceptar clique nenhum.
+func _fundo(root: Node, com_bandeirinhas: bool = false) -> void:
+	var grad := Gradient.new()
+	grad.set_color(0, VERDE_TOPO)
+	grad.set_color(1, VERDE_ESCURO)
+
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.width = LARGURA
+	tex.height = ALTURA
+	tex.fill_from = Vector2(0.15, 0.0)
+	tex.fill_to = Vector2(0.85, 1.0)
+
+	var fundo := TextureRect.new()
+	fundo.name = "Fundo"
+	fundo.texture = tex
+	fundo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	fundo.stretch_mode = TextureRect.STRETCH_SCALE
+	fundo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_add(root, fundo, root)
+
+	var ondas := TextureRect.new()
+	ondas.name = "Ondas"
+	ondas.texture = load("res://assets/patterns/ondas.svg")
+	ondas.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ondas.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	ondas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ondas.modulate = Color(1, 1, 1, 0.032)
+	ondas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_add(root, ondas, root)
+
+	if com_bandeirinhas:
+		var bandeiras := TextureRect.new()
+		bandeiras.name = "Bandeirinhas"
+		bandeiras.texture = load("res://assets/patterns/bandeirinhas.svg")
+		bandeiras.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bandeiras.stretch_mode = TextureRect.STRETCH_SCALE
+		bandeiras.set_anchors_preset(Control.PRESET_TOP_WIDE)
+		bandeiras.offset_top = 0
+		bandeiras.offset_bottom = 92
+		bandeiras.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_add(root, bandeiras, root)
 
 
-func _margem(root: Node, margem: int = 32) -> MarginContainer:
+# ---------------------------------------------------------------------------
+# Helpers de layout (todos IGNORE — ver regra de ouro nº 1)
+# ---------------------------------------------------------------------------
+
+func _margem(root: Node, topo: int = ESPACO_TOPO, base: int = 40) -> MarginContainer:
 	var m := MarginContainer.new()
 	m.name = "Margem"
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	# Nó puramente de layout: não pode capturar clique, senão engole o
-	# input destinado a botões que estejam atrás dele na árvore.
 	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for lado in ["left", "top", "right", "bottom"]:
-		m.add_theme_constant_override("margin_%s" % lado, margem)
-	root.add_child(m)
-	_own(m, root)
+	m.add_theme_constant_override("margin_left", MARGEM_LATERAL)
+	m.add_theme_constant_override("margin_right", MARGEM_LATERAL)
+	m.add_theme_constant_override("margin_top", topo)
+	m.add_theme_constant_override("margin_bottom", base)
+	_add(root, m, root)
 	return m
 
 
-## Espaçador vertical. Precisa ser IGNORE: um Control comum nasce com
-## mouse_filter = STOP e rouba cliques da área que ocupa.
-func _espaco(altura: float) -> Control:
+func _caixa(separacao: int = 16, alinhamento := BoxContainer.ALIGNMENT_BEGIN) -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", separacao)
+	v.alignment = alinhamento
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return v
+
+
+func _linha(separacao: int = 12, alinhamento := BoxContainer.ALIGNMENT_BEGIN) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", separacao)
+	h.alignment = alinhamento
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return h
+
+
+func _espaco(altura: float = 0.0, expandir: bool = false, proporcao: float = 1.0) -> Control:
 	var e := Control.new()
+	e.name = "Espaco"
 	e.custom_minimum_size = Vector2(0, altura)
 	e.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if expandir:
+		e.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		e.size_flags_stretch_ratio = proporcao
 	return e
 
 
-## Caixa vertical principal da tela (layout puro -> IGNORE).
-func _caixa_principal(separacao: int) -> VBoxContainer:
-	var caixa := VBoxContainer.new()
-	caixa.add_theme_constant_override("separation", separacao)
-	caixa.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	caixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return caixa
+# ---------------------------------------------------------------------------
+# Helpers de conteúdo
+# ---------------------------------------------------------------------------
+
+func _label(texto: String, variacao: String = "", centralizado: bool = true,
+		quebrar_linha: bool = true) -> Label:
+	var l := Label.new()
+	l.text = texto
+	if variacao != "":
+		l.theme_type_variation = variacao
+	if centralizado:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if quebrar_linha:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
 
 
-## IMPORTANTE: chamar por ÚLTIMO na montagem da cena. O botão precisa ser o
-## último filho do root para ficar desenhado por cima do conteúdo; caso
-## contrário o container de layout que vem depois fica na frente dele e o
-## clique nunca chega ao botão.
+func _icone(nome: String, tamanho: float = 30.0, cor: Color = Color.WHITE) -> TextureRect:
+	var tr := TextureRect.new()
+	tr.name = "Icone"
+	tr.texture = load("res://assets/icons/%s.svg" % nome)
+	tr.custom_minimum_size = Vector2(tamanho, tamanho)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.modulate = cor
+	tr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return tr
+
+
+func _botao(texto: String, variacao: String = "", altura: float = 0.0) -> Button:
+	var b := Button.new()
+	b.text = texto
+	if variacao != "":
+		b.theme_type_variation = variacao
+	if altura > 0.0:
+		b.custom_minimum_size = Vector2(0, altura)
+	return b
+
+
+## Botão com ícone à esquerda do texto. `icon` nativo do Button já respeita
+## o clique corretamente (não é um nó filho), então é seguro.
+func _botao_icone(texto: String, icone: String, variacao: String = "",
+		altura: float = 0.0, cor_icone: Color = Color.WHITE,
+		tamanho_icone: int = 32) -> Button:
+	var b := _botao(texto, variacao, altura)
+	b.icon = load("res://assets/icons/%s.svg" % icone)
+	b.expand_icon = false
+	# o SVG é importado em 64px; sem limitar, o ícone domina o botão
+	b.add_theme_constant_override("icon_max_width", tamanho_icone)
+	# ícone colado ao texto: com alinhamento centralizado o Godot joga o ícone
+	# para a borda esquerda e o texto para o meio, o que parece desalinhado
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.add_theme_color_override("icon_normal_color", cor_icone)
+	b.add_theme_color_override("icon_hover_color", cor_icone)
+	b.add_theme_color_override("icon_pressed_color", cor_icone)
+	return b
+
+
+## Pílula (chip) com ícone opcional + label. Devolve [painel, label] para que
+## o chamador registre o label com nome único.
+func _chip(icone: String, texto: String, variacao_painel: String = "Chip",
+		variacao_label: String = "Chip", cor_icone: Color = Color.WHITE) -> Array:
+	var painel := PanelContainer.new()
+	painel.theme_type_variation = variacao_painel
+	painel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	painel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+
+	var linha := _linha(8)
+	linha.alignment = BoxContainer.ALIGNMENT_CENTER
+	painel.add_child(linha)
+
+	if icone != "":
+		linha.add_child(_icone(icone, 22, cor_icone))
+
+	var lbl := _label(texto, variacao_label, false, false)
+	linha.add_child(lbl)
+	return [painel, lbl, linha]
+
+
+## Registra na cena os nós internos criados por _chip.
+func _registrar_chip(chip: Array, root: Node, nome_label: String = "") -> PanelContainer:
+	var painel: PanelContainer = chip[0]
+	var lbl: Label = chip[1]
+	var linha: HBoxContainer = chip[2]
+	_own(linha, root)
+	if nome_label != "":
+		lbl.name = nome_label
+		lbl.unique_name_in_owner = true
+	return painel
+
+
+func _painel(variacao: String) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.theme_type_variation = variacao
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return p
+
+
+func _badge(letra: String, tamanho: float = 46.0, variacao := "Badge",
+		variacao_texto := "BadgeTexto") -> PanelContainer:
+	var p := _painel(variacao)
+	p.custom_minimum_size = Vector2(tamanho, tamanho)
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var l := _label(letra, variacao_texto)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	p.add_child(l)
+	return p
+
+
+## Barra de progresso fina, sem o texto de porcentagem.
+func _barra(altura: float = 12.0) -> ProgressBar:
+	var b := ProgressBar.new()
+	b.custom_minimum_size = Vector2(0, altura)
+	b.show_percentage = false
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.value = 0
+	return b
+
+
+## ⚠ Chamar por ÚLTIMO na montagem da cena (regra de ouro nº 2).
 func _botao_voltar(root: Node) -> Button:
-	var btn := _botao("← Voltar", 16, 44)
-	btn.custom_minimum_size = Vector2(120, 44)
+	var btn := _botao_icone("Voltar", "seta_esq", "BotaoFantasma", 0.0, CREME, 20)
+	btn.custom_minimum_size = Vector2(124, 46)
+	btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	btn.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	btn.position = Vector2(24, 24)
+	btn.position = Vector2(MARGEM_LATERAL, 30)
 	_add(root, btn, root, "BtnVoltar")
 	return btn
 
@@ -147,83 +342,106 @@ func _botao_voltar(root: Node) -> Button:
 
 func _build_home() -> void:
 	var root := _root_control("Home", "res://scripts/home.gd")
-	_bg(root, COR_FUNDO)
+	_fundo(root, true)
 
-	# Indicador de streak (canto superior direito)
-	var streak := _label("🔥 0 dias", 16, COR_DESTAQUE, false)
-	streak.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	streak.position = Vector2(-160, 24)
-	streak.size = Vector2(140, 30)
-	_add(root, streak, root, "StreakLabel")
-
-	var margem := _margem(root, 40)
-	var caixa := _caixa_principal(18)
+	var margem := _margem(root, 118, 48)
+	var caixa := _caixa(18, BoxContainer.ALIGNMENT_CENTER)
 	caixa.name = "Caixa"
-	caixa.alignment = BoxContainer.ALIGNMENT_CENTER
-	margem.add_child(caixa)
-	_own(caixa, root)
+	_add(margem, caixa, root)
 
-	var titulo := _label("DESAFIO BRASILIS", 34, COR_DESTAQUE)
-	caixa.add_child(titulo)
-	_own(titulo, root)
+	# --- marca ---
+	var titulo := _label("DESAFIO\nBRASILIS", "TituloJogo")
+	titulo.add_theme_constant_override("line_spacing", -18)
+	_add(caixa, titulo, root, "LblTitulo")
 
-	var subtitulo := _label("Teste seus conhecimentos sobre a cultura,\nhistória e geografia do Brasil", 15, COR_TEXTO)
-	caixa.add_child(subtitulo)
-	_own(subtitulo, root)
+	var subtitulo := _label(
+		"Um quiz sobre a cultura, a história\ne a geografia do Brasil", "Subtitulo")
+	_add(caixa, subtitulo, root, "LblSubtitulo")
 
-	var espaco := _espaco(24)
-	caixa.add_child(espaco)
-	_own(espaco, root)
+	caixa.add_child(_espaco(28))
+	_own(caixa.get_child(caixa.get_child_count() - 1), root)
 
-	var btn_jogar := _botao("▶  JOGAR", 20)
+	# --- ações ---
+	var btn_jogar := _botao_icone("JOGAR", "play", "BotaoPrimario", 84, AZUL, 38)
 	_add(caixa, btn_jogar, root, "BtnJogar")
 
-	var btn_ranking := _botao("🏆  RANKING", 18)
+	var btn_ranking := _botao_icone("Ranking", "trofeu", "", 70, AMARELO, 30)
 	_add(caixa, btn_ranking, root, "BtnRanking")
 
-	var btn_perfil := _botao("👤  PERFIL", 18)
+	var btn_perfil := _botao_icone("Perfil", "perfil", "", 70, CREME, 30)
 	_add(caixa, btn_perfil, root, "BtnPerfil")
 
-	# Painel de nome (primeiro acesso)
-	var painel := PanelContainer.new()
-	painel.name = "PainelNome"
-	painel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_add(root, painel, root, "PainelNome")
+	# --- chip de streak, canto superior direito ---
+	var chip := _chip("chama", "0 dias", "Chip", "Chip", LARANJA)
+	var painel_chip: PanelContainer = chip[0]
+	painel_chip.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	# nó ancorado (fora de container) precisa de retângulo explícito, senão
+	# ele adota o tamanho mínimo e o texto quebra letra a letra
+	painel_chip.offset_left = -196
+	painel_chip.offset_right = -MARGEM_LATERAL
+	painel_chip.offset_top = 30
+	painel_chip.offset_bottom = 86
+	_add(root, painel_chip, root)
+	painel_chip.name = "ChipStreak"
+	_registrar_chip(chip, root, "StreakLabel")
 
-	var fundo_painel := ColorRect.new()
-	fundo_painel.color = Color(0, 0, 0, 0.75)
-	fundo_painel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	painel.add_child(fundo_painel)
-	_own(fundo_painel, root)
-
-	var centro := CenterContainer.new()
-	centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	painel.add_child(centro)
-	_own(centro, root)
-
-	var caixa_nome_fundo := PanelContainer.new()
-	caixa_nome_fundo.custom_minimum_size = Vector2(320, 0)
-	centro.add_child(caixa_nome_fundo)
-	_own(caixa_nome_fundo, root)
-
-	var caixa_nome := VBoxContainer.new()
-	caixa_nome.add_theme_constant_override("separation", 14)
-	caixa_nome_fundo.add_child(caixa_nome)
-	_own(caixa_nome, root)
-
-	var lbl_pergunta_nome := _label("Como podemos te chamar?", 18, COR_TEXTO)
-	caixa_nome.add_child(lbl_pergunta_nome)
-	_own(lbl_pergunta_nome, root)
-
-	var nome_input := LineEdit.new()
-	nome_input.placeholder_text = "Seu nome ou apelido"
-	nome_input.max_length = 20
-	_add(caixa_nome, nome_input, root, "NomeInput")
-
-	var btn_confirmar := _botao("Começar", 18)
-	_add(caixa_nome, btn_confirmar, root, "BtnConfirmarNome")
+	# --- modal de primeiro acesso (por cima de tudo) ---
+	_painel_nome(root)
 
 	_salvar(root, "res://scenes/home.tscn")
+
+
+## Diálogo que pede o apelido no primeiro acesso. Fica por último na árvore
+## de propósito: precisa cobrir e bloquear a tela enquanto estiver visível.
+func _painel_nome(root: Node) -> void:
+	var painel := Control.new()
+	painel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	painel.mouse_filter = Control.MOUSE_FILTER_STOP # modal: bloqueia o que está atrás
+	_add(root, painel, root, "PainelNome")
+
+	var escurecer := ColorRect.new()
+	escurecer.name = "Escurecer"
+	escurecer.color = Color(0, 0, 0, 0.55)
+	escurecer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	escurecer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_add(painel, escurecer, root)
+
+	var centro := MarginContainer.new()
+	centro.name = "CentroModal"
+	centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	centro.add_theme_constant_override("margin_left", 48)
+	centro.add_theme_constant_override("margin_right", 48)
+	centro.add_theme_constant_override("margin_top", 380)
+	centro.add_theme_constant_override("margin_bottom", 380)
+	_add(painel, centro, root)
+
+	var cartao := _painel("Modal")
+	cartao.name = "CartaoNome"
+	cartao.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_add(centro, cartao, root)
+
+	var caixa := _caixa(16)
+	_add(cartao, caixa, root)
+
+	var icone_linha := _linha(0)
+	icone_linha.alignment = BoxContainer.ALIGNMENT_CENTER
+	_add(caixa, icone_linha, root)
+	var ic := _icone("perfil", 44, VERDE)
+	_add(icone_linha, ic, root)
+
+	var titulo := _label("Como podemos te chamar?", "TituloCard")
+	_add(caixa, titulo, root)
+
+	var entrada := LineEdit.new()
+	entrada.placeholder_text = "Seu nome ou apelido"
+	entrada.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	entrada.max_length = 18
+	entrada.custom_minimum_size = Vector2(0, 62)
+	_add(caixa, entrada, root, "NomeInput")
+
+	var btn := _botao("Começar", "BotaoPrimario", 68)
+	_add(caixa, btn, root, "BtnConfirmarNome")
 
 
 # ---------------------------------------------------------------------------
@@ -232,36 +450,31 @@ func _build_home() -> void:
 
 func _build_categorias() -> void:
 	var root := _root_control("Categorias", "res://scripts/categorias.gd")
-	_bg(root, COR_FUNDO)
+	_fundo(root)
 
-	var margem := _margem(root, 32)
-	var caixa := _caixa_principal(14)
-	margem.add_child(caixa)
-	_own(caixa, root)
+	var margem := _margem(root, ESPACO_TOPO + 12, 40)
+	var caixa := _caixa(14)
+	caixa.name = "Caixa"
+	_add(margem, caixa, root)
 
-	var espaco_topo := _espaco(48)
-	caixa.add_child(espaco_topo)
-	_own(espaco_topo, root)
+	var titulo := _label("Escolha a categoria", "TituloTela")
+	_add(caixa, titulo, root, "LblTituloTela")
 
-	var titulo := _label("ESCOLHA A CATEGORIA", 24, COR_DESTAQUE)
-	caixa.add_child(titulo)
-	_own(titulo, root)
+	var sub := _label("Ou jogue com perguntas de todas elas", "Subtitulo")
+	_add(caixa, sub, root, "LblSubtitulo")
 
-	var subtitulo := _label("Selecione uma categoria ou jogue com perguntas de todas!", 14, COR_TEXTO)
-	caixa.add_child(subtitulo)
-	_own(subtitulo, root)
+	var esp := _espaco(10)
+	_add(caixa, esp, root)
 
-	var rolagem := ScrollContainer.new()
-	rolagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	caixa.add_child(rolagem)
-	_own(rolagem, root)
+	# os cards são criados em tempo de execução por categorias.gd
+	var lista := _caixa(14)
+	_add(caixa, lista, root, "CategoriasContainer")
 
-	var lista := VBoxContainer.new()
-	lista.add_theme_constant_override("separation", 12)
-	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_add(rolagem, lista, root, "CategoriasContainer")
+	var esp2 := _espaco(0, true)
+	_add(caixa, esp2, root)
 
-	var btn_mix := _botao("🎲  MIX — Todas as Categorias", 16, 70)
+	var btn_mix := _botao("MIX — todas as categorias", "BotaoPrimario", 82)
+	btn_mix.add_theme_font_size_override("font_size", 24)
 	_add(caixa, btn_mix, root, "BtnMix")
 
 	_botao_voltar(root) # por último: precisa ficar por cima do conteúdo
@@ -274,105 +487,143 @@ func _build_categorias() -> void:
 
 func _build_quiz() -> void:
 	var root := _root_control("Quiz", "res://scripts/quiz.gd")
-	_bg(root, COR_FUNDO)
+	_fundo(root)
 
-	var margem := _margem(root, 28)
-	var caixa := _caixa_principal(10)
-	margem.add_child(caixa)
-	_own(caixa, root)
+	var margem := _margem(root, 40, 32)
+	var caixa := _caixa(14)
+	caixa.name = "Caixa"
+	_add(margem, caixa, root)
 
-	# Cabeçalho: número da pergunta + categoria
-	var cabecalho := HBoxContainer.new()
-	caixa.add_child(cabecalho)
-	_own(cabecalho, root)
+	# --- cabeçalho: contador + categoria ---
+	var cabecalho := _linha(12)
+	_add(caixa, cabecalho, root)
 
-	var lbl_numero := _label("Pergunta 1 de 5", 14, COR_TEXTO, false)
+	var lbl_numero := _label("Pergunta 1 de 5", "Legenda", false)
 	lbl_numero.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl_numero.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_add(cabecalho, lbl_numero, root, "LblNumeroPergunta")
 
-	var lbl_categoria := _label("Geral", 14, COR_DESTAQUE, false)
-	lbl_categoria.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_add(cabecalho, lbl_categoria, root, "LblCategoriaAtual")
+	var chip_cat := _chip("", "Categoria", "Chip", "Chip")
+	var painel_cat: PanelContainer = chip_cat[0]
+	painel_cat.name = "ChipCategoria"
+	painel_cat.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_add(cabecalho, painel_cat, root)
+	_registrar_chip(chip_cat, root, "LblCategoriaAtual")
 
-	# Barra de progresso da rodada
-	var barra_progresso := ProgressBar.new()
-	barra_progresso.max_value = 5
-	barra_progresso.value = 1
-	barra_progresso.show_percentage = false
-	barra_progresso.custom_minimum_size = Vector2(0, 10)
-	_add(caixa, barra_progresso, root, "BarraProgresso")
+	var progresso := _barra(10)
+	_add(caixa, progresso, root, "BarraProgresso")
 
-	# Timer visual
-	var linha_tempo := HBoxContainer.new()
-	linha_tempo.add_theme_constant_override("separation", 8)
-	caixa.add_child(linha_tempo)
-	_own(linha_tempo, root)
+	# --- timer ---
+	var linha_tempo := _linha(14)
+	_add(caixa, linha_tempo, root)
 
-	var lbl_tempo := _label("30", 16, COR_DESTAQUE, false)
-	lbl_tempo.custom_minimum_size = Vector2(32, 0)
-	_add(linha_tempo, lbl_tempo, root, "LblTempo")
+	var chip_tempo := _chip("relogio", "30", "ChipEscuro", "NumeroMedio", AMARELO)
+	var painel_tempo: PanelContainer = chip_tempo[0]
+	painel_tempo.name = "ChipTempo"
+	painel_tempo.custom_minimum_size = Vector2(118, 0)
+	painel_tempo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_add(linha_tempo, painel_tempo, root)
+	_registrar_chip(chip_tempo, root, "LblTempo")
 
-	var barra_tempo := ProgressBar.new()
-	barra_tempo.max_value = 30
-	barra_tempo.value = 30
-	barra_tempo.show_percentage = false
+	var barra_tempo := _barra(16)
 	barra_tempo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	barra_tempo.custom_minimum_size = Vector2(0, 10)
+	barra_tempo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_add(linha_tempo, barra_tempo, root, "BarraTempo")
 
-	# Timer (nó lógico, 1s)
-	var timer := Timer.new()
-	_add(caixa, timer, root, "Timer")
+	# --- card da pergunta ---
+	# folga menor em cima que embaixo: o bloco descola do cabeçalho sem
+	# afundar no meio da tela
+	_add(caixa, _espaco(0, true, 0.4), root)
 
-	# Imagem da pergunta (opcional)
+	var card := _painel("CardClaro")
+	card.name = "CardPergunta"
+	_add(caixa, card, root)
+
+	var caixa_card := _caixa(14)
+	_add(card, caixa_card, root)
+
 	var imagem := TextureRect.new()
-	imagem.custom_minimum_size = Vector2(0, 180)
+	imagem.custom_minimum_size = Vector2(0, 200)
 	imagem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	imagem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	imagem.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	imagem.visible = false
-	_add(caixa, imagem, root, "ImagemPergunta")
+	_add(caixa_card, imagem, root, "ImagemPergunta")
 
-	# Texto da pergunta
-	var painel_pergunta := PanelContainer.new()
-	painel_pergunta.custom_minimum_size = Vector2(0, 90)
-	caixa.add_child(painel_pergunta)
-	_own(painel_pergunta, root)
+	var lbl_pergunta := _label("Pergunta", "Pergunta")
+	_add(caixa_card, lbl_pergunta, root, "LblPergunta")
 
-	var lbl_pergunta := _label("Texto da pergunta", 18, COR_TEXTO)
-	_add(painel_pergunta, lbl_pergunta, root, "LblPergunta")
+	# --- alternativas ---
+	var esp := _espaco(4)
+	_add(caixa, esp, root)
 
-	# Alternativas
-	var rolagem_alt := ScrollContainer.new()
-	rolagem_alt.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	caixa.add_child(rolagem_alt)
-	_own(rolagem_alt, root)
+	var letras := ["A", "B", "C", "D"]
+	for i in 4:
+		var btn := _alternativa(root, letras[i], i)
+		_add(caixa, btn, root, "AltBtn%d" % i)
 
-	var alternativas := VBoxContainer.new()
-	alternativas.add_theme_constant_override("separation", 10)
-	alternativas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rolagem_alt.add_child(alternativas)
-	_own(alternativas, root)
+	var esp2 := _espaco(0, true)
+	_add(caixa, esp2, root)
 
-	for i in range(4):
-		var btn := _botao("Alternativa %d" % (i + 1), 15, 54)
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.autowrap_mode = TextServer.AUTOWRAP_WORD
-		_add(alternativas, btn, root, "AltBtn%d" % i)
+	# --- placar do rodapé ---
+	var rodape := _linha(12)
+	_add(caixa, rodape, root)
 
-	# Placar
-	var placar := HBoxContainer.new()
-	caixa.add_child(placar)
-	_own(placar, root)
+	var chip_acertos := _chip("certo", "Acertos: 0", "ChipEscuro", "Placar", Color("2EC46B"))
+	var pa: PanelContainer = chip_acertos[0]
+	pa.name = "ChipAcertos"
+	pa.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_add(rodape, pa, root)
+	_registrar_chip(chip_acertos, root, "LblAcertos")
 
-	var lbl_acertos := _label("Acertos: 0", 14, COR_TEXTO, false)
-	lbl_acertos.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_add(placar, lbl_acertos, root, "LblAcertos")
+	var chip_pontos := _chip("raio", "Pontos: 0", "ChipEscuro", "Placar", AMARELO)
+	var pp: PanelContainer = chip_pontos[0]
+	pp.name = "ChipPontos"
+	pp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_add(rodape, pp, root)
+	_registrar_chip(chip_pontos, root, "LblPontos")
 
-	var lbl_pontos := _label("Pontos: 0", 14, COR_DESTAQUE, false)
-	lbl_pontos.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_add(placar, lbl_pontos, root, "LblPontos")
+	var timer := Timer.new()
+	_add(root, timer, root, "Timer")
 
 	_salvar(root, "res://scenes/quiz.tscn")
+
+
+## Botão de alternativa: distintivo com a letra + texto.
+## Todos os filhos são IGNORE para que o clique chegue ao botão.
+func _alternativa(_root: Node, letra: String, indice: int) -> Button:
+	var btn := _botao("", "BotaoCard", 84)
+
+	var conteudo := MarginContainer.new()
+	conteudo.name = "Conteudo"
+	conteudo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	conteudo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	conteudo.add_theme_constant_override("margin_left", 16)
+	conteudo.add_theme_constant_override("margin_right", 20)
+	conteudo.add_theme_constant_override("margin_top", 10)
+	conteudo.add_theme_constant_override("margin_bottom", 10)
+	btn.add_child(conteudo)
+
+	var linha := _linha(16)
+	conteudo.add_child(linha)
+
+	var badge := _badge(letra, 48)
+	badge.name = "Badge%d" % indice
+	linha.add_child(badge)
+
+	var texto := _label("Alternativa", "", false)
+	texto.add_theme_color_override("font_color", TEXTO_ESCURO)
+	texto.add_theme_font_size_override("font_size", 19)
+	texto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texto.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	texto.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	linha.add_child(_marcar(texto, "AltTexto%d" % indice))
+
+	var marca := _icone("certo", 30, Color("2EC46B"))
+	marca.visible = false
+	linha.add_child(_marcar(marca, "Marca%d" % indice))
+
+	return btn
 
 
 # ---------------------------------------------------------------------------
@@ -381,48 +632,93 @@ func _build_quiz() -> void:
 
 func _build_resultado() -> void:
 	var root := _root_control("Resultado", "res://scripts/resultado.gd")
-	_bg(root, COR_FUNDO)
+	_fundo(root, true)
 
-	var centro := CenterContainer.new()
-	centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_child(centro)
-	_own(centro, root)
+	var margem := _margem(root, 120, 44)
+	var caixa := _caixa(16, BoxContainer.ALIGNMENT_CENTER)
+	caixa.name = "Caixa"
+	_add(margem, caixa, root)
 
-	var caixa := VBoxContainer.new()
-	caixa.custom_minimum_size = Vector2(320, 0)
-	caixa.add_theme_constant_override("separation", 14)
-	centro.add_child(caixa)
-	_own(caixa, root)
+	# selo com ícone (troféu / estrela / medalha, definido em resultado.gd)
+	var linha_selo := _linha(0)
+	linha_selo.alignment = BoxContainer.ALIGNMENT_CENTER
+	_add(caixa, linha_selo, root)
 
-	var lbl_titulo := _label("🏆 Excelente!", 26, COR_DESTAQUE)
-	_add(caixa, lbl_titulo, root, "LblTitulo")
+	var selo := _badge("", 116, "BadgeAmarelo")
+	_add(linha_selo, selo, root, "SeloResultado")
 
-	var lbl_acertos := _label("0 / 5", 32, COR_TEXTO)
-	_add(caixa, lbl_acertos, root, "LblAcertos")
+	var icone_selo := _icone("trofeu", 62, AZUL)
+	_add(selo, icone_selo, root)
+	icone_selo.name = "IconeResultado"
+	icone_selo.unique_name_in_owner = true
 
-	var lbl_pontos := _label("0 pontos", 18, COR_DESTAQUE)
-	_add(caixa, lbl_pontos, root, "LblPontos")
+	var titulo := _label("Excelente!", "TituloTela")
+	_add(caixa, titulo, root, "LblTitulo")
 
-	var lbl_porcentagem := _label("0%", 16, COR_TEXTO)
-	_add(caixa, lbl_porcentagem, root, "LblPorcentagem")
+	var mensagem := _label("Mensagem", "Subtitulo")
+	_add(caixa, mensagem, root, "LblMensagem")
 
-	var lbl_mensagem := _label("Mensagem de incentivo", 14, COR_TEXTO)
-	_add(caixa, lbl_mensagem, root, "LblMensagem")
+	var esp := _espaco(12)
+	_add(caixa, esp, root)
 
-	var espaco := _espaco(12)
-	caixa.add_child(espaco)
-	_own(espaco, root)
+	# pontuação em destaque
+	var card := _painel("CardEscuro")
+	card.name = "CardPontos"
+	_add(caixa, card, root)
 
-	var btn_jogar_novamente := _botao("🔄  Jogar Novamente", 16)
-	_add(caixa, btn_jogar_novamente, root, "BtnJogarNovamente")
+	var caixa_pontos := _caixa(2)
+	_add(card, caixa_pontos, root)
 
-	var btn_ver_ranking := _botao("🏆  Ver Ranking", 16)
-	_add(caixa, btn_ver_ranking, root, "BtnVerRanking")
+	var lbl_pontos := _label("0", "NumeroGrande")
+	_add(caixa_pontos, lbl_pontos, root, "LblPontos")
 
-	var btn_voltar_home := _botao("🏠  Início", 16)
-	_add(caixa, btn_voltar_home, root, "BtnVoltarHome")
+	var legenda_pontos := _label("pontos nesta rodada", "Legenda")
+	_add(caixa_pontos, legenda_pontos, root)
+
+	# acertos + aproveitamento lado a lado
+	var linha_stats := _linha(14)
+	_add(caixa, linha_stats, root)
+
+	_add(linha_stats, _stat_card(root, "certo", "0 / 0", "acertos", "LblAcertos", Color("2EC46B")), root)
+	_add(linha_stats, _stat_card(root, "alvo", "0%", "aproveitamento", "LblPorcentagem", AMARELO), root)
+
+	var esp2 := _espaco(18)
+	_add(caixa, esp2, root)
+
+	var btn_novamente := _botao_icone("Jogar de novo", "play", "BotaoPrimario", 78, AZUL, 32)
+	_add(caixa, btn_novamente, root, "BtnJogarNovamente")
+
+	var btn_ranking := _botao_icone("Ver ranking", "trofeu", "", 66, AMARELO, 28)
+	_add(caixa, btn_ranking, root, "BtnVerRanking")
+
+	var btn_home := _botao("Voltar ao início", "BotaoFantasma", 58)
+	_add(caixa, btn_home, root, "BtnVoltarHome")
 
 	_salvar(root, "res://scenes/resultado.tscn")
+
+
+## Cartão de estatística usado no Resultado (ícone, valor grande, legenda).
+func _stat_card(_root: Node, icone: String, valor: String, legenda: String,
+		nome_unico: String, cor_icone: Color) -> PanelContainer:
+	var card := _painel("CardEscuro")
+	card.name = "Stat_" + nome_unico
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	var caixa := _caixa(4)
+	card.add_child(caixa)
+
+	var linha := _linha(0)
+	linha.alignment = BoxContainer.ALIGNMENT_CENTER
+	caixa.add_child(linha)
+	caixa.get_child(0).add_child(_icone(icone, 30, cor_icone))
+
+	var lbl_valor := _label(valor, "NumeroMedio")
+	caixa.add_child(_marcar(lbl_valor, nome_unico))
+
+	var lbl_legenda := _label(legenda, "Legenda")
+	caixa.add_child(lbl_legenda)
+
+	return card
 
 
 # ---------------------------------------------------------------------------
@@ -431,33 +727,40 @@ func _build_resultado() -> void:
 
 func _build_ranking() -> void:
 	var root := _root_control("Ranking", "res://scripts/ranking.gd")
-	_bg(root, COR_FUNDO)
+	_fundo(root)
 
-	var margem := _margem(root, 32)
-	var caixa := _caixa_principal(14)
-	margem.add_child(caixa)
-	_own(caixa, root)
+	var margem := _margem(root, ESPACO_TOPO + 12, 40)
+	var caixa := _caixa(14)
+	caixa.name = "Caixa"
+	_add(margem, caixa, root)
 
-	var espaco_topo := _espaco(48)
-	caixa.add_child(espaco_topo)
-	_own(espaco_topo, root)
+	var linha_titulo := _linha(12)
+	linha_titulo.alignment = BoxContainer.ALIGNMENT_CENTER
+	_add(caixa, linha_titulo, root)
+	var ic := _icone("trofeu", 40, AMARELO)
+	_add(linha_titulo, ic, root)
+	var titulo := _label("Ranking local", "TituloTela", false, false)
+	_add(linha_titulo, titulo, root)
 
-	var titulo := _label("🏆 RANKING LOCAL", 24, COR_DESTAQUE)
-	_add(caixa, titulo, root)
+	var sub := _label("Melhores pontuações salvas neste dispositivo", "Subtitulo")
+	_add(caixa, sub, root)
 
-	var lbl_vazio := _label("Ninguém no ranking ainda.\nJogue uma rodada para aparecer aqui!", 14, COR_TEXTO)
-	lbl_vazio.visible = false
-	_add(caixa, lbl_vazio, root, "LblVazio")
+	var esp := _espaco(6)
+	_add(caixa, esp, root)
 
 	var rolagem := ScrollContainer.new()
+	rolagem.name = "Rolagem"
 	rolagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	caixa.add_child(rolagem)
-	_own(rolagem, root)
+	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_add(caixa, rolagem, root)
 
-	var lista := VBoxContainer.new()
-	lista.add_theme_constant_override("separation", 8)
+	var lista := _caixa(12)
 	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_add(rolagem, lista, root, "ListaContainer")
+
+	var vazio := _label(
+		"Nenhuma partida registrada ainda.\nJogue uma rodada para aparecer aqui!", "Subtitulo")
+	_add(caixa, vazio, root, "LblVazio")
 
 	_botao_voltar(root) # por último: precisa ficar por cima do conteúdo
 	_salvar(root, "res://scenes/ranking.tscn")
@@ -469,66 +772,60 @@ func _build_ranking() -> void:
 
 func _build_perfil() -> void:
 	var root := _root_control("Perfil", "res://scripts/perfil.gd")
-	_bg(root, COR_FUNDO)
+	_fundo(root)
 
-	var margem := _margem(root, 32)
-	var caixa := _caixa_principal(16)
-	margem.add_child(caixa)
-	_own(caixa, root)
+	var margem := _margem(root, ESPACO_TOPO + 4, 36)
+	var caixa := _caixa(14)
+	caixa.name = "Caixa"
+	_add(margem, caixa, root)
 
-	var espaco_topo := _espaco(48)
-	caixa.add_child(espaco_topo)
-	_own(espaco_topo, root)
+	# --- avatar + nome ---
+	var linha_avatar := _linha(0)
+	linha_avatar.alignment = BoxContainer.ALIGNMENT_CENTER
+	_add(caixa, linha_avatar, root)
 
-	var lbl_nome := _label("Jogador", 22, COR_DESTAQUE)
-	_add(caixa, lbl_nome, root, "LblNome")
+	var avatar := _badge("", 104, "BadgeAmarelo")
+	_add(linha_avatar, avatar, root, "Avatar")
+	var ic_avatar := _icone("perfil", 54, AZUL)
+	_add(avatar, ic_avatar, root)
 
-	# Grade de estatísticas
+	var nome := _label("Jogador", "TituloTela")
+	_add(caixa, nome, root, "LblNome")
+
+	# --- grade de estatísticas ---
 	var grade := GridContainer.new()
+	grade.name = "GradeStats"
 	grade.columns = 2
-	grade.add_theme_constant_override("h_separation", 10)
-	grade.add_theme_constant_override("v_separation", 10)
-	caixa.add_child(grade)
-	_own(grade, root)
+	grade.add_theme_constant_override("h_separation", 14)
+	grade.add_theme_constant_override("v_separation", 14)
+	grade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_add(caixa, grade, root)
 
-	var pares := [
-		["🏆 Pontos Totais", "LblPontos"],
-		["🔥 Streak Atual", "LblStreak"],
-		["🎮 Partidas", "LblPartidas"],
-		["⭐ Melhor Streak", "LblMelhorStreak"],
-	]
-	for par in pares:
-		var cartao := PanelContainer.new()
-		cartao.custom_minimum_size = Vector2(0, 70)
-		cartao.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		grade.add_child(cartao)
-		_own(cartao, root)
+	_add(grade, _stat_card(root, "raio", "0", "pontos totais", "LblPontos", AMARELO), root)
+	_add(grade, _stat_card(root, "chama", "0", "streak atual", "LblStreak", LARANJA), root)
+	_add(grade, _stat_card(root, "play", "0", "partidas", "LblPartidas", Color("2EC46B")), root)
+	_add(grade, _stat_card(root, "medalha", "0", "melhor streak", "LblMelhorStreak", CREME), root)
 
-		var caixa_cartao := VBoxContainer.new()
-		cartao.add_child(caixa_cartao)
-		_own(caixa_cartao, root)
+	var esp := _espaco(8)
+	_add(caixa, esp, root)
 
-		var lbl_valor := _label("0", 22, COR_DESTAQUE)
-		_add(caixa_cartao, lbl_valor, root, par[1])
-
-		var lbl_rotulo := _label(par[0], 11, COR_TEXTO)
-		caixa_cartao.add_child(lbl_rotulo)
-		_own(lbl_rotulo, root)
-
-	var titulo_conquistas := _label("🏅 Conquistas", 18, COR_DESTAQUE)
-	_add(caixa, titulo_conquistas, root)
+	var titulo_conq := _label("Conquistas", "TituloCard", false)
+	titulo_conq.add_theme_color_override("font_color", CREME)
+	_add(caixa, titulo_conq, root)
 
 	var rolagem := ScrollContainer.new()
+	rolagem.name = "Rolagem"
 	rolagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	caixa.add_child(rolagem)
-	_own(rolagem, root)
+	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_add(caixa, rolagem, root)
 
-	var grade_conquistas := GridContainer.new()
-	grade_conquistas.columns = 3
-	grade_conquistas.add_theme_constant_override("h_separation", 8)
-	grade_conquistas.add_theme_constant_override("v_separation", 8)
-	grade_conquistas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_add(rolagem, grade_conquistas, root, "ConquistasContainer")
+	var grade_conq := GridContainer.new()
+	grade_conq.columns = 3
+	grade_conq.add_theme_constant_override("h_separation", 12)
+	grade_conq.add_theme_constant_override("v_separation", 12)
+	grade_conq.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grade_conq.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_add(rolagem, grade_conq, root, "ConquistasContainer")
 
 	_botao_voltar(root) # por último: precisa ficar por cima do conteúdo
 	_salvar(root, "res://scenes/perfil.tscn")

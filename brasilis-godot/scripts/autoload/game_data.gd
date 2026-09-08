@@ -47,6 +47,7 @@ const CONQUISTAS := [
 func _ready() -> void:
 	_carregar_perguntas()
 	_carregar_save()
+	_criar_cortina()
 
 
 func _carregar_perguntas() -> void:
@@ -254,5 +255,51 @@ func conquistas_desbloqueadas() -> Array:
 
 # ==================== Utilidades de navegação ====================
 
+## Duração do fade entre telas, em segundos. As suítes de teste zeram este
+## valor para não precisarem esperar a animação.
+var duracao_transicao: float = 0.22
+
+var _cortina: ColorRect
+var _em_transicao: bool = false
+
+
+func _criar_cortina() -> void:
+	var camada := CanvasLayer.new()
+	camada.name = "CamadaTransicao"
+	camada.layer = 128
+	add_child(camada)
+
+	_cortina = ColorRect.new()
+	_cortina.name = "Cortina"
+	_cortina.color = Color(0.02, 0.16, 0.09, 0.0)
+	_cortina.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# só bloqueia clique enquanto a troca acontece; fora disso é invisível
+	_cortina.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	camada.add_child(_cortina)
+
+
+## Troca de cena com um fade curto. Sem isso a navegação "pisca" de forma
+## abrupta; com isso o jogo parece contínuo.
 func ir_para(caminho_cena: String) -> void:
-	get_tree().change_scene_to_file(caminho_cena)
+	if _em_transicao:
+		return
+	_em_transicao = true
+
+	if duracao_transicao > 0.0 and is_instance_valid(_cortina):
+		_cortina.mouse_filter = Control.MOUSE_FILTER_STOP
+		var fechar := create_tween()
+		fechar.tween_property(_cortina, "color:a", 1.0, duracao_transicao)
+		await fechar.finished
+
+	var erro := get_tree().change_scene_to_file(caminho_cena)
+	if erro != OK:
+		push_error("Falha ao trocar para a cena %s: %d" % [caminho_cena, erro])
+	await get_tree().process_frame
+
+	if duracao_transicao > 0.0 and is_instance_valid(_cortina):
+		var abrir := create_tween()
+		abrir.tween_property(_cortina, "color:a", 0.0, duracao_transicao)
+		await abrir.finished
+		_cortina.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	_em_transicao = false

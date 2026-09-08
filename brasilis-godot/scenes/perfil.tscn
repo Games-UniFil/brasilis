@@ -1,183 +1,324 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/perfil.gd" id="1_63x4o"]
+[ext_resource type="Script" path="res://scripts/perfil.gd" id="1_cqi24"]
+[ext_resource type="Texture2D" path="res://assets/patterns/ondas.svg" id="2_btoj5"]
+[ext_resource type="Texture2D" path="res://assets/icons/perfil.svg" id="3_hyisl"]
+[ext_resource type="Texture2D" path="res://assets/icons/raio.svg" id="4_vuhf5"]
+[ext_resource type="Texture2D" path="res://assets/icons/chama.svg" id="5_g8fsu"]
+[ext_resource type="Texture2D" path="res://assets/icons/play.svg" id="6_lli73"]
+[ext_resource type="Texture2D" path="res://assets/icons/medalha.svg" id="7_f5lif"]
+[ext_resource type="Texture2D" path="res://assets/icons/seta_esq.svg" id="8_srwvd"]
 
-[node name="Perfil" type="Control" unique_id=1252811892]
+[sub_resource type="Gradient" id="Gradient_h7f6y"]
+colors = PackedColorArray(0.06666667, 0.627451, 0.32156864, 1, 0.015686275, 0.2, 0.10980392, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_niqbn"]
+gradient = SubResource("Gradient_h7f6y")
+width = 720
+height = 1280
+fill_from = Vector2(0.15, 0)
+fill_to = Vector2(0.85, 1)
+
+[node name="Perfil" type="Control" unique_id=253965512]
 layout_mode = 3
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-script = ExtResource("1_63x4o")
+script = ExtResource("1_cqi24")
 
-[node name="Background" type="ColorRect" parent="." unique_id=340151939]
+[node name="Fundo" type="TextureRect" parent="." unique_id=826012582]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.105882354, 0.36862746, 0.24705882, 1)
+texture = SubResource("GradientTexture2D_niqbn")
+expand_mode = 1
 
-[node name="Margem" type="MarginContainer" parent="." unique_id=2055453525]
+[node name="Ondas" type="TextureRect" parent="." unique_id=741520094]
+modulate = Color(1, 1, 1, 0.032)
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-theme_override_constants/margin_left = 32
-theme_override_constants/margin_top = 32
-theme_override_constants/margin_right = 32
-theme_override_constants/margin_bottom = 32
+texture = ExtResource("2_btoj5")
+expand_mode = 1
+stretch_mode = 6
 
-[node name="@VBoxContainer@71" type="VBoxContainer" parent="Margem" unique_id=509279382]
+[node name="Margem" type="MarginContainer" parent="." unique_id=1307268444]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 112
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 36
+
+[node name="Caixa" type="VBoxContainer" parent="Margem" unique_id=857564833]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 14
 
-[node name="@Control@72" type="Control" parent="Margem/@VBoxContainer@71" unique_id=1633668966]
-custom_minimum_size = Vector2(0, 48)
+[node name="@HBoxContainer@83" type="HBoxContainer" parent="Margem/Caixa" unique_id=1004076330]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
 
-[node name="LblNome" type="Label" parent="Margem/@VBoxContainer@71" unique_id=155762935]
+[node name="Avatar" type="PanelContainer" parent="Margem/Caixa/@HBoxContainer@83" unique_id=1210093760]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 104)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"BadgeAmarelo"
+metadata/nome_unico = true
+
+[node name="@Label@84" type="Label" parent="Margem/Caixa/@HBoxContainer@83/Avatar" unique_id=1119561332]
+layout_mode = 2
+theme_type_variation = &"BadgeTexto"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Icone" type="TextureRect" parent="Margem/Caixa/@HBoxContainer@83/Avatar" unique_id=1652639182]
+modulate = Color(0, 0.15294118, 0.4627451, 1)
+custom_minimum_size = Vector2(54, 54)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_hyisl")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LblNome" type="Label" parent="Margem/Caixa" unique_id=219411409]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(1, 0.8352941, 0.2901961, 1)
+theme_type_variation = &"TituloTela"
 text = "Jogador"
 horizontal_alignment = 1
-autowrap_mode = 2
+autowrap_mode = 3
+metadata/nome_unico = true
 
-[node name="@GridContainer@74" type="GridContainer" parent="Margem/@VBoxContainer@71" unique_id=1686229589]
+[node name="GradeStats" type="GridContainer" parent="Margem/Caixa" unique_id=1349043353]
 layout_mode = 2
-theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 10
+mouse_filter = 2
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 14
 columns = 2
 
-[node name="@PanelContainer@75" type="PanelContainer" parent="Margem/@VBoxContainer@71/@GridContainer@74" unique_id=1692436195]
-custom_minimum_size = Vector2(0, 70)
+[node name="Stat_LblPontos" type="PanelContainer" parent="Margem/Caixa/GradeStats" unique_id=1839439617]
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"CardEscuro"
 
-[node name="@VBoxContainer@76" type="VBoxContainer" parent="Margem/@VBoxContainer@71/@GridContainer@74/@PanelContainer@75" unique_id=1745179168]
+[node name="@VBoxContainer@87" type="VBoxContainer" parent="Margem/Caixa/GradeStats/Stat_LblPontos" unique_id=1946386859]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
 
-[node name="LblPontos" type="Label" parent="Margem/@VBoxContainer@71/@GridContainer@74/@PanelContainer@75/@VBoxContainer@76" unique_id=852566736]
+[node name="@HBoxContainer@88" type="HBoxContainer" parent="Margem/Caixa/GradeStats/Stat_LblPontos/@VBoxContainer@87" unique_id=2064857381]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Icone" type="TextureRect" parent="Margem/Caixa/GradeStats/Stat_LblPontos/@VBoxContainer@87/@HBoxContainer@88" unique_id=1124457112]
+modulate = Color(1, 0.83137256, 0, 1)
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("4_vuhf5")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LblPontos" type="Label" parent="Margem/Caixa/GradeStats/Stat_LblPontos/@VBoxContainer@87" unique_id=1137998139]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(1, 0.8352941, 0.2901961, 1)
+theme_type_variation = &"NumeroMedio"
 text = "0"
 horizontal_alignment = 1
-autowrap_mode = 2
+autowrap_mode = 3
+metadata/nome_unico = true
 
-[node name="@Label@78" type="Label" parent="Margem/@VBoxContainer@71/@GridContainer@74/@PanelContainer@75/@VBoxContainer@76" unique_id=256758418]
+[node name="@Label@89" type="Label" parent="Margem/Caixa/GradeStats/Stat_LblPontos/@VBoxContainer@87" unique_id=1859131304]
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
-theme_override_colors/font_color = Color(0.9607843, 0.9607843, 0.9411765, 1)
-text = "🏆 Pontos Totais"
+theme_type_variation = &"Legenda"
+text = "pontos totais"
 horizontal_alignment = 1
-autowrap_mode = 2
+autowrap_mode = 3
 
-[node name="@PanelContainer@79" type="PanelContainer" parent="Margem/@VBoxContainer@71/@GridContainer@74" unique_id=236167741]
-custom_minimum_size = Vector2(0, 70)
+[node name="Stat_LblStreak" type="PanelContainer" parent="Margem/Caixa/GradeStats" unique_id=1942729147]
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"CardEscuro"
 
-[node name="@VBoxContainer@80" type="VBoxContainer" parent="Margem/@VBoxContainer@71/@GridContainer@74/@PanelContainer@79" unique_id=872275100]
+[node name="@VBoxContainer@90" type="VBoxContainer" parent="Margem/Caixa/GradeStats/Stat_LblStreak" unique_id=490515827]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
 
-[node name="LblStreak" type="Label" parent="Margem/@VBoxContainer@71/@GridContainer@74/@PanelContainer@79/@VBoxContainer@80" unique_id=1405748760]
+[node name="@HBoxContainer@91" type="HBoxContainer" parent="Margem/Caixa/GradeStats/Stat_LblStreak/@VBoxContainer@90" unique_id=564321666]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Icone" type="TextureRect" parent="Margem/Caixa/GradeStats/Stat_LblStreak/@VBoxContainer@90/@HBoxContainer@91" unique_id=1407712198]
+modulate = Color(1, 0.41960785, 0.20784314, 1)
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("5_g8fsu")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LblStreak" type="Label" parent="Margem/Caixa/GradeStats/Stat_LblStreak/@VBoxContainer@90" unique_id=361395665]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(1, 0.8352941, 0.2901961, 1)
+theme_type_variation = &"NumeroMedio"
 text = "0"
 horizontal_alignment = 1
-autowrap_mode = 2
+autowrap_mode = 3
+metadata/nome_unico = true
 
-[node name="@Label@82" type="Label" parent="Margem/@VBoxContainer@71/@GridContainer@74/@PanelContainer@79/@VBoxContainer@80" unique_id=1113261027]
+[node name="@Label@92" type="Label" parent="Margem/Caixa/GradeStats/Stat_LblStreak/@VBoxContainer@90" unique_id=389509337]
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
-theme_override_colors/font_color = Color(0.9607843, 0.9607843, 0.9411765, 1)
-text = "🔥 Streak Atual"
+theme_type_variation = &"Legenda"
+text = "streak atual"
 horizontal_alignment = 1
-autowrap_mode = 2
+autowrap_mode = 3
 
-[node name="@PanelContainer@83" type="PanelContainer" parent="Margem/@VBoxContainer@71/@GridContainer@74" unique_id=1235858832]
-custom_minimum_size = Vector2(0, 70)
+[node name="Stat_LblPartidas" type="PanelContainer" parent="Margem/Caixa/GradeStats" unique_id=1800762898]
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"CardEscuro"
 
-[node name="@VBoxContainer@84" type="VBoxContainer" parent="Margem/@VBoxContainer@71/@GridContainer@74/@PanelContainer@83" unique_id=1026080991]
+[node name="@VBoxContainer@93" type="VBoxContainer" parent="Margem/Caixa/GradeStats/Stat_LblPartidas" unique_id=2130222023]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
 
-[node name="LblPartidas" type="Label" parent="Margem/@VBoxContainer@71/@GridContainer@74/@PanelContainer@83/@VBoxContainer@84" unique_id=1040655924]
+[node name="@HBoxContainer@94" type="HBoxContainer" parent="Margem/Caixa/GradeStats/Stat_LblPartidas/@VBoxContainer@93" unique_id=1742096669]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Icone" type="TextureRect" parent="Margem/Caixa/GradeStats/Stat_LblPartidas/@VBoxContainer@93/@HBoxContainer@94" unique_id=994301548]
+modulate = Color(0.18039216, 0.76862746, 0.41960785, 1)
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("6_lli73")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LblPartidas" type="Label" parent="Margem/Caixa/GradeStats/Stat_LblPartidas/@VBoxContainer@93" unique_id=1193034679]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(1, 0.8352941, 0.2901961, 1)
+theme_type_variation = &"NumeroMedio"
 text = "0"
 horizontal_alignment = 1
-autowrap_mode = 2
+autowrap_mode = 3
+metadata/nome_unico = true
 
-[node name="@Label@86" type="Label" parent="Margem/@VBoxContainer@71/@GridContainer@74/@PanelContainer@83/@VBoxContainer@84" unique_id=1390343205]
+[node name="@Label@95" type="Label" parent="Margem/Caixa/GradeStats/Stat_LblPartidas/@VBoxContainer@93" unique_id=257226218]
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
-theme_override_colors/font_color = Color(0.9607843, 0.9607843, 0.9411765, 1)
-text = "🎮 Partidas"
+theme_type_variation = &"Legenda"
+text = "partidas"
 horizontal_alignment = 1
-autowrap_mode = 2
+autowrap_mode = 3
 
-[node name="@PanelContainer@87" type="PanelContainer" parent="Margem/@VBoxContainer@71/@GridContainer@74" unique_id=818681079]
-custom_minimum_size = Vector2(0, 70)
+[node name="Stat_LblMelhorStreak" type="PanelContainer" parent="Margem/Caixa/GradeStats" unique_id=351216528]
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"CardEscuro"
 
-[node name="@VBoxContainer@88" type="VBoxContainer" parent="Margem/@VBoxContainer@71/@GridContainer@74/@PanelContainer@87" unique_id=1134249867]
+[node name="@VBoxContainer@96" type="VBoxContainer" parent="Margem/Caixa/GradeStats/Stat_LblMelhorStreak" unique_id=1621861475]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
 
-[node name="LblMelhorStreak" type="Label" parent="Margem/@VBoxContainer@71/@GridContainer@74/@PanelContainer@87/@VBoxContainer@88" unique_id=1604317773]
+[node name="@HBoxContainer@97" type="HBoxContainer" parent="Margem/Caixa/GradeStats/Stat_LblMelhorStreak/@VBoxContainer@96" unique_id=659085658]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Icone" type="TextureRect" parent="Margem/Caixa/GradeStats/Stat_LblMelhorStreak/@VBoxContainer@96/@HBoxContainer@97" unique_id=1399947120]
+modulate = Color(1, 0.972549, 0.90588236, 1)
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("7_f5lif")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LblMelhorStreak" type="Label" parent="Margem/Caixa/GradeStats/Stat_LblMelhorStreak/@VBoxContainer@96" unique_id=1701784877]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(1, 0.8352941, 0.2901961, 1)
+theme_type_variation = &"NumeroMedio"
 text = "0"
 horizontal_alignment = 1
-autowrap_mode = 2
+autowrap_mode = 3
+metadata/nome_unico = true
 
-[node name="@Label@90" type="Label" parent="Margem/@VBoxContainer@71/@GridContainer@74/@PanelContainer@87/@VBoxContainer@88" unique_id=119384447]
+[node name="@Label@98" type="Label" parent="Margem/Caixa/GradeStats/Stat_LblMelhorStreak/@VBoxContainer@96" unique_id=1215794248]
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
-theme_override_colors/font_color = Color(0.9607843, 0.9607843, 0.9411765, 1)
-text = "⭐ Melhor Streak"
+theme_type_variation = &"Legenda"
+text = "melhor streak"
 horizontal_alignment = 1
-autowrap_mode = 2
+autowrap_mode = 3
 
-[node name="@Label@91" type="Label" parent="Margem/@VBoxContainer@71" unique_id=8593731]
+[node name="Espaco" type="Control" parent="Margem/Caixa" unique_id=1471468919]
+custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(1, 0.8352941, 0.2901961, 1)
-text = "🏅 Conquistas"
-horizontal_alignment = 1
-autowrap_mode = 2
+mouse_filter = 2
 
-[node name="@ScrollContainer@94" type="ScrollContainer" parent="Margem/@VBoxContainer@71" unique_id=190771973]
+[node name="@Label@99" type="Label" parent="Margem/Caixa" unique_id=752987309]
+layout_mode = 2
+theme_type_variation = &"TituloCard"
+theme_override_colors/font_color = Color(1, 0.972549, 0.90588236, 1)
+text = "Conquistas"
+autowrap_mode = 3
+
+[node name="Rolagem" type="ScrollContainer" parent="Margem/Caixa" unique_id=185550553]
 layout_mode = 2
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
-[node name="ConquistasContainer" type="GridContainer" parent="Margem/@VBoxContainer@71/@ScrollContainer@94" unique_id=1704355997]
+[node name="ConquistasContainer" type="GridContainer" parent="Margem/Caixa/Rolagem" unique_id=1288242309]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 8
+mouse_filter = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
 columns = 3
+metadata/nome_unico = true
 
-[node name="BtnVoltar" type="Button" parent="." unique_id=446020510]
+[node name="BtnVoltar" type="Button" parent="." unique_id=480439714]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 44)
+custom_minimum_size = Vector2(124, 46)
 layout_mode = 0
-offset_left = 24.0
-offset_top = 24.0
-offset_right = 24.0
-offset_bottom = 24.0
-theme_override_font_sizes/font_size = 16
-text = "← Voltar"
+offset_left = 36.0
+offset_top = 30.0
+offset_right = 36.0
+offset_bottom = 30.0
+theme_type_variation = &"BotaoFantasma"
+theme_override_colors/icon_normal_color = Color(1, 0.972549, 0.90588236, 1)
+theme_override_colors/icon_pressed_color = Color(1, 0.972549, 0.90588236, 1)
+theme_override_colors/icon_hover_color = Color(1, 0.972549, 0.90588236, 1)
+theme_override_constants/icon_max_width = 20
+text = "Voltar"
+icon = ExtResource("8_srwvd")
+metadata/nome_unico = true

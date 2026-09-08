@@ -153,6 +153,10 @@ func _testar_filho(caminho: String, seletor_container: String, indice: int, rotu
 
 
 func _run() -> void:
+	# animação e fade de transição desligados: o teste mede estado e posição,
+	# não pode ficar perseguindo alvo em movimento
+	Anim.ativado = false
+	GameData.duracao_transicao = 0.0
 	print("== Teste de clique real (mouse) — Desafio Brasilis ==")
 	await get_tree().process_frame
 

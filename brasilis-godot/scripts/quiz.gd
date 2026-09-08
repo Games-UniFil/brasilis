@@ -7,20 +7,31 @@ extends Control
 const TEMPO_TOTAL := 30
 const PAUSA_FEEDBACK := 1.6
 
+const COR_CERTO := Color("2EC46B")
+const COR_ERRADO := Color("E63946")
+const COR_ALERTA := Color("FF6B35")
+const AMARELO := Color("FFD400")
+const CREME := Color("FFF8E7")
+const TEXTO_ESCURO := Color("10281B")
+
 @onready var lbl_numero: Label = %LblNumeroPergunta
 @onready var lbl_categoria: Label = %LblCategoriaAtual
 @onready var barra_progresso: ProgressBar = %BarraProgresso
 @onready var lbl_tempo: Label = %LblTempo
 @onready var barra_tempo: ProgressBar = %BarraTempo
+@onready var card_pergunta: PanelContainer = $Margem/Caixa/CardPergunta
 @onready var lbl_pergunta: Label = %LblPergunta
 @onready var imagem_pergunta: TextureRect = %ImagemPergunta
 @onready var lbl_acertos: Label = %LblAcertos
 @onready var lbl_pontos: Label = %LblPontos
 @onready var timer: Timer = %Timer
 @onready var botoes_alternativa: Array[Button] = [%AltBtn0, %AltBtn1, %AltBtn2, %AltBtn3]
+@onready var textos_alternativa: Array[Label] = [%AltTexto0, %AltTexto1, %AltTexto2, %AltTexto3]
+@onready var marcas_alternativa: Array[TextureRect] = [%Marca0, %Marca1, %Marca2, %Marca3]
 
 var tempo_restante: int = TEMPO_TOTAL
 var respondida: bool = false
+var _pontos_exibidos: int = 0
 
 
 func _ready() -> void:
@@ -37,12 +48,64 @@ func _ready() -> void:
 	_mostrar_pergunta()
 
 
+# ---------------------------------------------------------------------------
+# Estilos de feedback das alternativas
+# ---------------------------------------------------------------------------
+
+## Caixa colorida usada no estado "disabled" — é o estado em que os botões
+## ficam depois que a pergunta é respondida, então é ali que o feedback aparece.
+func _caixa_feedback(fundo: Color, borda: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = fundo
+	sb.set_corner_radius_all(20)
+	sb.set_border_width_all(3)
+	sb.border_color = borda
+	sb.content_margin_left = 20
+	sb.content_margin_right = 20
+	sb.content_margin_top = 18
+	sb.content_margin_bottom = 18
+	sb.anti_aliasing = true
+	return sb
+
+
+func _limpar_feedback() -> void:
+	for i in botoes_alternativa.size():
+		var btn := botoes_alternativa[i]
+		btn.remove_theme_stylebox_override("disabled")
+		btn.rotation = 0.0
+		btn.scale = Vector2.ONE
+		btn.modulate = Color.WHITE
+		marcas_alternativa[i].visible = false
+
+
+func _pintar_alternativa(indice: int, acertou: bool) -> void:
+	var btn := botoes_alternativa[indice]
+	var marca := marcas_alternativa[indice]
+	if acertou:
+		btn.add_theme_stylebox_override("disabled", _caixa_feedback(Color("D8F6E4"), COR_CERTO))
+		marca.texture = load("res://assets/icons/certo.svg")
+		marca.modulate = COR_CERTO
+		Anim.pulsar(btn, 1.04)
+	else:
+		btn.add_theme_stylebox_override("disabled", _caixa_feedback(Color("FBDDDF"), COR_ERRADO))
+		marca.texture = load("res://assets/icons/errado.svg")
+		marca.modulate = COR_ERRADO
+		Anim.tremer(btn)
+	marca.visible = true
+
+
+# ---------------------------------------------------------------------------
+# Fluxo da pergunta
+# ---------------------------------------------------------------------------
+
 func _mostrar_pergunta() -> void:
 	respondida = false
 	var pergunta := GameData.pergunta_atual()
 	if pergunta.is_empty():
 		_finalizar_quiz()
 		return
+
+	_limpar_feedback()
 
 	lbl_numero.text = "Pergunta %d de %d" % [GameData.indice_pergunta + 1, GameData.total_perguntas_rodada()]
 	lbl_categoria.text = String(pergunta.get("categoria", ""))
@@ -62,24 +125,35 @@ func _mostrar_pergunta() -> void:
 	for i in botoes_alternativa.size():
 		var btn := botoes_alternativa[i]
 		btn.disabled = false
-		btn.modulate = Color.WHITE
 		if i < alternativas.size():
 			var a: Dictionary = alternativas[i]
-			btn.text = "%s)  %s" % [a.get("letra", ""), a.get("texto", "")]
+			textos_alternativa[i].text = String(a.get("texto", ""))
 			btn.visible = true
 		else:
 			btn.visible = false
 
-	_atualizar_placar()
+	_atualizar_placar(false)
+
+	# a pergunta e as alternativas entram animadas a cada rodada
+	var entrando: Array = [card_pergunta]
+	for btn in botoes_alternativa:
+		if btn.visible:
+			entrando.append(btn)
+	Anim.entrada_em_cascata(entrando, 0.05)
 
 	tempo_restante = TEMPO_TOTAL
 	_atualizar_tempo_visual()
 	timer.start()
 
 
-func _atualizar_placar() -> void:
+func _atualizar_placar(animar: bool = true) -> void:
 	lbl_acertos.text = "Acertos: %d" % GameData.acertos_rodada
-	lbl_pontos.text = "Pontos: %d" % GameData.pontos_rodada
+	if animar and GameData.pontos_rodada != _pontos_exibidos:
+		Anim.contar(lbl_pontos, GameData.pontos_rodada, "Pontos: %d", 0.6, _pontos_exibidos)
+		Anim.pulsar(lbl_pontos, 1.12)
+	else:
+		lbl_pontos.text = "Pontos: %d" % GameData.pontos_rodada
+	_pontos_exibidos = GameData.pontos_rodada
 
 
 func _on_timer_tick() -> void:
@@ -98,12 +172,20 @@ func _atualizar_tempo_visual() -> void:
 	lbl_tempo.text = str(max(tempo_restante, 0))
 	barra_tempo.max_value = TEMPO_TOTAL
 	barra_tempo.value = max(tempo_restante, 0)
+
 	if tempo_restante <= 5:
-		barra_tempo.modulate = Color(0.9, 0.25, 0.25)
+		barra_tempo.modulate = COR_ERRADO
+		lbl_tempo.add_theme_color_override("font_color", COR_ERRADO)
 	elif tempo_restante <= 10:
-		barra_tempo.modulate = Color(0.95, 0.7, 0.15)
+		barra_tempo.modulate = COR_ALERTA
+		lbl_tempo.add_theme_color_override("font_color", COR_ALERTA)
 	else:
-		barra_tempo.modulate = Color(0.25, 0.75, 0.45)
+		barra_tempo.modulate = Color.WHITE
+		lbl_tempo.add_theme_color_override("font_color", AMARELO)
+
+	# batida do relógio nos últimos 10 segundos
+	if tempo_restante <= 10 and tempo_restante > 0 and not respondida:
+		Anim.bater(lbl_tempo, 1.18)
 
 
 func _on_alternativa_pressed(indice: int) -> void:
@@ -120,11 +202,9 @@ func _on_alternativa_pressed(indice: int) -> void:
 
 	GameData.registrar_resposta(correta, float(tempo_restante))
 
-	if correta:
-		botoes_alternativa[indice].modulate = Color(0.35, 0.85, 0.45)
-	else:
-		botoes_alternativa[indice].modulate = Color(0.9, 0.35, 0.35)
-	_marcar_correta()
+	_pintar_alternativa(indice, correta)
+	if not correta:
+		_marcar_correta()
 	_atualizar_placar()
 
 	await get_tree().create_timer(PAUSA_FEEDBACK).timeout
@@ -136,7 +216,7 @@ func _marcar_correta() -> void:
 	var alternativas: Array = pergunta.get("alternativas", [])
 	for i in alternativas.size():
 		if bool(alternativas[i].get("correta", false)):
-			botoes_alternativa[i].modulate = Color(0.35, 0.85, 0.45)
+			_pintar_alternativa(i, true)
 
 
 func _travar_botoes() -> void:
