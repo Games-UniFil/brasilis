@@ -337,6 +337,102 @@ func _botao_voltar(root: Node) -> Button:
 
 
 # ---------------------------------------------------------------------------
+# Modal com rolagem (Como jogar, Sobre, Revisão)
+# ---------------------------------------------------------------------------
+
+const TEXTO_COMO_JOGAR := """1. Toque em JOGAR e escolha uma categoria: Geografia, História ou Folclore. O Mix mistura todas.
+
+2. Cada rodada tem 5 perguntas, e você tem 30 segundos para responder cada uma.
+
+3. Acertou? Ganha 100 pontos, mais um bônus de até 50 se responder rápido.
+
+4. Errou ou o tempo acabou? O jogo mostra a resposta certa. No fim da rodada dá para revisar todas as perguntas.
+
+5. Jogue todo dia para aumentar sua sequência de dias, que aparece no canto da tela inicial.
+
+6. Junte pontos e partidas para liberar as conquistas do seu Perfil."""
+
+const TEXTO_SOBRE := """O Desafio Brasilis é um jogo educativo sobre a geografia, a história e o folclore do Brasil, feito para estudantes de 11 a 14 anos.
+
+É um Projeto de Extensão da UniFil, alinhado à ODS 4 (Educação de Qualidade): um recurso gratuito, que roda no navegador e pode ser usado na escola ou em casa.
+
+Equipe
+Henan Heiiji Shirahige: desenvolvimento
+Mateus Henrique: conteúdo e documentação
+
+Feito com Godot Engine 4. Fontes Baloo 2 e Nunito (SIL Open Font License). Ícones e sons criados para o projeto.
+
+Seu progresso fica salvo só neste aparelho. Nenhum dado é enviado pela internet.
+
+Versão 1.0"""
+
+
+## Monta um modal escondido com cabeçalho, área com rolagem e botão Fechar.
+## Devolve o contêiner da área rolável, onde o chamador põe o conteúdo.
+## O script da cena liga o botão `nome_fechar` e mostra/esconde `nome`.
+func _modal(root: Node, nome: String, icone: String, titulo: String, nome_fechar: String) -> VBoxContainer:
+	var painel := Control.new()
+	painel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	painel.mouse_filter = Control.MOUSE_FILTER_STOP # bloqueia o que está atrás
+	painel.visible = false
+	_add(root, painel, root, nome)
+
+	var escurecer := ColorRect.new()
+	escurecer.name = "Escurecer"
+	escurecer.color = Color(0, 0, 0, 0.6)
+	escurecer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	escurecer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_add(painel, escurecer, root)
+
+	var margem := MarginContainer.new()
+	margem.name = "MargemModal"
+	margem.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margem.add_theme_constant_override("margin_left", 32)
+	margem.add_theme_constant_override("margin_right", 32)
+	margem.add_theme_constant_override("margin_top", 110)
+	margem.add_theme_constant_override("margin_bottom", 110)
+	_add(painel, margem, root)
+
+	var cartao := _painel("Modal")
+	cartao.name = "Cartao"
+	_add(margem, cartao, root)
+
+	var caixa := _caixa(16)
+	_add(cartao, caixa, root)
+
+	var cabecalho := _linha(12)
+	_add(caixa, cabecalho, root)
+	_add(cabecalho, _icone(icone, 34, VERDE), root)
+	var lbl_titulo := _label(titulo, "TituloCard", false, false)
+	lbl_titulo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_add(cabecalho, lbl_titulo, root)
+
+	var rolagem := ScrollContainer.new()
+	rolagem.name = "Rolagem"
+	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rolagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_add(caixa, rolagem, root)
+
+	var conteudo := _caixa(12)
+	conteudo.name = "Conteudo"
+	conteudo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_add(rolagem, conteudo, root)
+
+	var btn := _botao("Fechar", "BotaoPrimario", 64)
+	_add(caixa, btn, root, nome_fechar)
+	return conteudo
+
+
+func _texto_modal(texto: String) -> Label:
+	var l := _label(texto, "", false)
+	l.add_theme_color_override("font_color", TEXTO_ESCURO)
+	l.add_theme_font_size_override("font_size", 19)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return l
+
+
+# ---------------------------------------------------------------------------
 # Home
 # ---------------------------------------------------------------------------
 
@@ -371,6 +467,17 @@ func _build_home() -> void:
 	var btn_perfil := _botao_icone("Perfil", "perfil", "", 70, CREME, 30)
 	_add(caixa, btn_perfil, root, "BtnPerfil")
 
+	var linha_extra := _linha(14)
+	_add(caixa, linha_extra, root)
+	var btn_como := _botao_icone("Como jogar", "ajuda", "BotaoFantasma", 58, CREME, 24)
+	btn_como.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	btn_como.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_add(linha_extra, btn_como, root, "BtnComoJogar")
+	var btn_sobre := _botao_icone("Sobre", "info", "BotaoFantasma", 58, CREME, 24)
+	btn_sobre.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	btn_sobre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_add(linha_extra, btn_sobre, root, "BtnSobre")
+
 	# --- chip de streak, canto superior direito ---
 	var chip := _chip("chama", "0 dias", "Chip", "Chip", LARANJA)
 	var painel_chip: PanelContainer = chip[0]
@@ -384,6 +491,21 @@ func _build_home() -> void:
 	_add(root, painel_chip, root)
 	painel_chip.name = "ChipStreak"
 	_registrar_chip(chip, root, "StreakLabel")
+
+	# --- liga/desliga som, canto superior esquerdo ---
+	var btn_som := _botao_icone("", "som", "BotaoFantasma", 0.0, CREME, 26)
+	btn_som.custom_minimum_size = Vector2(56, 56)
+	btn_som.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	btn_som.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	btn_som.position = Vector2(MARGEM_LATERAL, 30)
+	btn_som.tooltip_text = "Ligar/desligar som"
+	_add(root, btn_som, root, "BtnSom")
+
+	# --- modais de informação ---
+	var como := _modal(root, "PainelComoJogar", "ajuda", "Como jogar", "BtnFecharComoJogar")
+	_add(como, _texto_modal(TEXTO_COMO_JOGAR), root)
+	var sobre := _modal(root, "PainelSobre", "info", "Sobre o jogo", "BtnFecharSobre")
+	_add(sobre, _texto_modal(TEXTO_SOBRE), root)
 
 	# --- modal de primeiro acesso (por cima de tudo) ---
 	_painel_nome(root)
@@ -593,6 +715,7 @@ func _build_quiz() -> void:
 ## Todos os filhos são IGNORE para que o clique chegue ao botão.
 func _alternativa(_root: Node, letra: String, indice: int) -> Button:
 	var btn := _botao("", "BotaoCard", 84)
+	btn.set_meta("sem_clique", true) # acerto/erro já têm som próprio
 
 	var conteudo := MarginContainer.new()
 	conteudo.name = "Conteudo"
@@ -658,6 +781,13 @@ func _build_resultado() -> void:
 	var mensagem := _label("Mensagem", "Subtitulo")
 	_add(caixa, mensagem, root, "LblMensagem")
 
+	# aparece só quando a rodada libera uma conquista (resultado.gd)
+	var chip_conq := _chip("medalha", "Nova conquista!", "Chip", "Chip", LARANJA)
+	var painel_conq: PanelContainer = chip_conq[0]
+	painel_conq.visible = false
+	_add(caixa, painel_conq, root, "ChipConquista")
+	_registrar_chip(chip_conq, root, "LblConquistaNova")
+
 	var esp := _espaco(12)
 	_add(caixa, esp, root)
 
@@ -688,11 +818,26 @@ func _build_resultado() -> void:
 	var btn_novamente := _botao_icone("Jogar de novo", "play", "BotaoPrimario", 78, AZUL, 32)
 	_add(caixa, btn_novamente, root, "BtnJogarNovamente")
 
-	var btn_ranking := _botao_icone("Ver ranking", "trofeu", "", 66, AMARELO, 28)
-	_add(caixa, btn_ranking, root, "BtnVerRanking")
+	var btn_revisar := _botao_icone("Revisar respostas", "livro", "", 66, CREME, 28)
+	_add(caixa, btn_revisar, root, "BtnRevisar")
 
-	var btn_home := _botao("Voltar ao início", "BotaoFantasma", 58)
-	_add(caixa, btn_home, root, "BtnVoltarHome")
+	var linha_btns := _linha(14)
+	_add(caixa, linha_btns, root)
+
+	var btn_ranking := _botao_icone("Ranking", "trofeu", "BotaoFantasma", 58, AMARELO, 24)
+	btn_ranking.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	btn_ranking.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_add(linha_btns, btn_ranking, root, "BtnVerRanking")
+
+	var btn_home := _botao("Início", "BotaoFantasma", 58)
+	btn_home.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_add(linha_btns, btn_home, root, "BtnVoltarHome")
+
+	# revisão pergunta a pergunta; a lista é preenchida em resultado.gd
+	var revisao := _modal(root, "PainelRevisao", "livro", "Suas respostas", "BtnFecharRevisao")
+	var lista := _caixa(12)
+	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_add(revisao, lista, root, "ListaRevisao")
 
 	_salvar(root, "res://scenes/resultado.tscn")
 

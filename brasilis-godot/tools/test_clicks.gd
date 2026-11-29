@@ -34,6 +34,7 @@ func _preparar_estado() -> void:
 	}
 	GameData.ranking_local = [{"nome": "Testador", "pontos": 500, "streak": 3, "partidas": 4}]
 	GameData.sortear_perguntas("Mix")
+	GameData.respostas_rodada = [{"pergunta": "P?", "escolhida": "A", "correta": "B", "acertou": false}]
 
 
 ## Instancia a cena isolada (fora de current_scene, para que uma eventual
@@ -183,6 +184,12 @@ func _run() -> void:
 	await _testar_botao("res://scenes/resultado.tscn", "%BtnVerRanking", "Resultado: Ver Ranking clicável")
 	await _testar_botao("res://scenes/resultado.tscn", "%BtnVoltarHome", "Resultado: Início clicável")
 
+	print("\n-- Novidades (som, ajuda, sobre, revisão) --")
+	await _testar_botao("res://scenes/home.tscn", "%BtnSom", "Home: botão de som clicável")
+	await _testar_modal("res://scenes/home.tscn", "%BtnComoJogar", "%PainelComoJogar", "%BtnFecharComoJogar", "Home: Como jogar")
+	await _testar_modal("res://scenes/home.tscn", "%BtnSobre", "%PainelSobre", "%BtnFecharSobre", "Home: Sobre")
+	await _testar_modal("res://scenes/resultado.tscn", "%BtnRevisar", "%PainelRevisao", "%BtnFecharRevisao", "Resultado: Revisar respostas")
+
 	print("\n== Resumo ==")
 	if falhas.is_empty():
 		print("TODOS OS CLIQUES FUNCIONAM")
@@ -192,3 +199,18 @@ func _run() -> void:
 			print("  - %s" % f)
 
 	get_tree().quit(0 if falhas.is_empty() else 1)
+
+
+## Abre um modal clicando de verdade no botão, confere que ele cobre a tela e
+## que o Fechar (dentro do modal) também recebe o clique.
+func _testar_modal(caminho: String, abrir: String, painel: String, fechar: String, rotulo: String) -> void:
+	_preparar_estado()
+	var cena := await _abrir(caminho)
+	var modal: Control = cena.get_node(painel)
+	_assert(not modal.visible, "%s: começa fechado" % rotulo)
+	await _clicar((cena.get_node(abrir) as Control).get_global_rect().get_center())
+	_assert(modal.visible, "%s: abre com clique" % rotulo)
+	await _clicar((cena.get_node(fechar) as Control).get_global_rect().get_center())
+	_assert(not modal.visible, "%s: Fechar clicável" % rotulo)
+	cena.queue_free()
+	await get_tree().process_frame

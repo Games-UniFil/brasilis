@@ -26,12 +26,29 @@ var jogador: Dictionary = {
 # Cada item: {"nome": String, "pontos": int, "streak": int, "partidas": int}
 var ranking_local: Array = []
 
+## Preferências do jogador (salvas junto com o progresso).
+var config: Dictionary = {"som": true}
+
+## ids das perguntas vistas nas últimas rodadas. O sorteio dá prioridade às
+## que ficaram de fora, para o jogador não ver sempre as mesmas.
+var historico_ids: Array = []
+const TAMANHO_HISTORICO := 40
+
+## Nome bonito da categoria para a interface (o JSON usa "Historia", sem
+## acento, como chave — mudar a chave quebraria saves e ícones antigos).
+const NOMES_EXIBICAO := {"Historia": "História"}
+
 # ---------- Estado da rodada atual ----------
 var categoria_escolhida: String = "Mix"
 var perguntas_rodada: Array = []
 var indice_pergunta: int = 0
 var acertos_rodada: int = 0
 var pontos_rodada: int = 0
+## Uma entrada por pergunta respondida na rodada, para a revisão no Resultado:
+## {"pergunta", "escolhida", "correta", "acertou"}
+var respostas_rodada: Array = []
+## Conquistas liberadas pela última rodada (nomes), para comemorar no Resultado.
+var conquistas_novas: Array = []
 
 # Definição das conquistas (id, nome, descrição, ícone, condição)
 const CONQUISTAS := [
@@ -48,6 +65,7 @@ func _ready() -> void:
 	_carregar_perguntas()
 	_carregar_save()
 	_criar_cortina()
+	_criar_audio()
 
 
 func _carregar_perguntas() -> void:
@@ -80,12 +98,20 @@ func _carregar_save() -> void:
 				jogador[chave] = dados["jogador"][chave]
 	if dados.has("ranking_local"):
 		ranking_local = dados["ranking_local"]
+	if typeof(dados.get("config")) == TYPE_DICTIONARY:
+		for chave in config.keys():
+			if dados["config"].has(chave):
+				config[chave] = dados["config"][chave]
+	if typeof(dados.get("historico_ids")) == TYPE_ARRAY:
+		historico_ids = dados["historico_ids"]
 
 
 func salvar() -> void:
 	var dados := {
 		"jogador": jogador,
 		"ranking_local": ranking_local,
+		"config": config,
+		"historico_ids": historico_ids,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	f.store_string(JSON.stringify(dados, "\t"))
@@ -107,6 +133,10 @@ func categorias_disponiveis() -> Array:
 	return categorias
 
 
+func nome_exibicao(categoria: String) -> String:
+	return String(NOMES_EXIBICAO.get(categoria, categoria))
+
+
 func sortear_perguntas(categoria: String) -> void:
 	categoria_escolhida = categoria
 	var pool: Array = []
@@ -117,11 +147,41 @@ func sortear_perguntas(categoria: String) -> void:
 			if p.get("categoria", "") == categoria:
 				pool.append(p)
 	pool.shuffle()
+	# perguntas que o jogador não viu recentemente vêm primeiro
+	var ineditas: Array = []
+	var repetidas: Array = []
+	for p in pool:
+		if historico_ids.has(p.get("id")):
+			repetidas.append(p)
+		else:
+			ineditas.append(p)
+	pool = ineditas + repetidas
 	var qtd: int = min(PERGUNTAS_POR_RODADA, pool.size())
-	perguntas_rodada = pool.slice(0, qtd)
+	perguntas_rodada = []
+	for p in pool.slice(0, qtd):
+		perguntas_rodada.append(_com_alternativas_embaralhadas(p))
+		historico_ids.append(p.get("id"))
+	while historico_ids.size() > TAMANHO_HISTORICO:
+		historico_ids.pop_front()
 	indice_pergunta = 0
 	acertos_rodada = 0
 	pontos_rodada = 0
+	respostas_rodada = []
+	conquistas_novas = []
+
+
+## No JSON a alternativa certa cai quase sempre na mesma letra; sem embaralhar,
+## dava para "chutar B" e acertar mais da metade. As letras são refeitas
+## depois de embaralhar para continuarem A, B, C, D na ordem da tela.
+func _com_alternativas_embaralhadas(pergunta: Dictionary) -> Dictionary:
+	var copia: Dictionary = pergunta.duplicate(true)
+	var alternativas: Array = copia.get("alternativas", [])
+	alternativas.shuffle()
+	var letras := ["A", "B", "C", "D", "E", "F"]
+	for i in alternativas.size():
+		alternativas[i]["letra"] = letras[i]
+	copia["alternativas"] = alternativas
+	return copia
 
 
 func pergunta_atual() -> Dictionary:
@@ -148,7 +208,20 @@ func calcular_bonus_tempo(tempo_restante: float) -> int:
 	return 0
 
 
-func registrar_resposta(correta: bool, tempo_restante: float) -> int:
+## `escolhida` é o texto da alternativa clicada ("" quando o tempo acabou).
+func registrar_resposta(correta: bool, tempo_restante: float, escolhida: String = "") -> int:
+	var pergunta := pergunta_atual()
+	var texto_correta := ""
+	for a in pergunta.get("alternativas", []):
+		if bool(a.get("correta", false)):
+			texto_correta = String(a.get("texto", ""))
+	respostas_rodada.append({
+		"pergunta": String(pergunta.get("texto", "")),
+		"imagem": String(pergunta.get("imagem", "")),
+		"escolhida": escolhida,
+		"correta": texto_correta,
+		"acertou": correta,
+	})
 	if not correta:
 		return 0
 	var bonus := calcular_bonus_tempo(tempo_restante)
@@ -164,11 +237,24 @@ func avancar_pergunta() -> bool:
 
 
 func finalizar_rodada() -> void:
+	var antes := _ids_desbloqueados()
 	jogador["pontos_totais"] = int(jogador.get("pontos_totais", 0)) + pontos_rodada
 	jogador["total_partidas"] = int(jogador.get("total_partidas", 0)) + 1
 	_atualizar_streak()
 	_atualizar_ranking_local()
+	conquistas_novas = []
+	for c in conquistas_desbloqueadas():
+		if c["desbloqueada"] and not antes.has(c["id"]):
+			conquistas_novas.append(c["nome"])
 	salvar()
+
+
+func _ids_desbloqueados() -> Array:
+	var ids: Array = []
+	for c in conquistas_desbloqueadas():
+		if c["desbloqueada"]:
+			ids.append(c["id"])
+	return ids
 
 
 # ==================== Streak (dias consecutivos, local) ====================
@@ -303,3 +389,54 @@ func ir_para(caminho_cena: String) -> void:
 		_cortina.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	_em_transicao = false
+
+
+# ==================== Som ====================
+
+const SONS := {
+	"clique": preload("res://assets/sons/clique.wav"),
+	"acerto": preload("res://assets/sons/acerto.wav"),
+	"erro": preload("res://assets/sons/erro.wav"),
+	"tique": preload("res://assets/sons/tique.wav"),
+	"vitoria": preload("res://assets/sons/vitoria.wav"),
+	"conquista": preload("res://assets/sons/conquista.wav"),
+}
+
+var _players: Array[AudioStreamPlayer] = []
+var _proximo_player: int = 0
+
+
+func _criar_audio() -> void:
+	for i in 4:
+		var p := AudioStreamPlayer.new()
+		p.name = "Som%d" % i
+		add_child(p)
+		_players.append(p)
+	# todo botão do jogo ganha o som de clique, sem precisar ligar um por um;
+	# botões com a meta "sem_clique" (as alternativas do quiz) têm som próprio
+	get_tree().node_added.connect(_on_node_added)
+
+
+func _on_node_added(no: Node) -> void:
+	if no is BaseButton and not no.has_meta("sem_clique"):
+		(no as BaseButton).pressed.connect(tocar.bind("clique"))
+
+
+func som_ativado() -> bool:
+	return bool(config.get("som", true))
+
+
+func alternar_som() -> bool:
+	config["som"] = not som_ativado()
+	salvar()
+	return som_ativado()
+
+
+func tocar(nome: String) -> void:
+	if not som_ativado() or not SONS.has(nome) or _players.is_empty():
+		return
+	var p := _players[_proximo_player]
+	_proximo_player = (_proximo_player + 1) % _players.size()
+	p.stream = SONS[nome]
+	p.volume_db = -6.0 if nome == "tique" else 0.0
+	p.play()

@@ -122,6 +122,12 @@ func _run() -> void:
 	_assert(GameData.jogador["total_partidas"] == 1, "GameData.finalizar_rodada incrementou total_partidas")
 	_assert(int(GameData.jogador["pontos_totais"]) == GameData.pontos_rodada, "pontos_totais do jogador bate com a rodada")
 	_assert(int(GameData.jogador["streak_atual"]) == 1, "streak_atual vira 1 na primeira partida do dia")
+	_assert(GameData.respostas_rodada.size() == total_perguntas, "revisão guarda as %d respostas da rodada" % total_perguntas)
+	_assert(GameData.respostas_rodada.all(func(r): return r["acertou"] and r["escolhida"] == r["correta"]),
+		"revisão registra a alternativa escolhida e a correta")
+	_assert(resultado.get_node("%ListaRevisao").get_child_count() == total_perguntas, "lista de revisão montada no Resultado")
+	_assert(GameData.conquistas_novas.has("Primeira Vitória"), "conquista 'Primeira Vitória' anunciada como nova")
+	_assert(resultado.get_node("%ChipConquista").visible, "chip de nova conquista visível no Resultado")
 
 	resultado.get_node("%BtnVerRanking").pressed.emit()
 	await arvore.process_frame
@@ -151,6 +157,28 @@ func _run() -> void:
 	_assert(perfil.get_node("%LblPartidas").text == "1", "perfil mostra 1 partida jogada")
 	var conquistas_grid := perfil.get_node("%ConquistasContainer")
 	_assert(conquistas_grid.get_child_count() == GameData.CONQUISTAS.size(), "grid de conquistas montado (%d conquistas)" % GameData.CONQUISTAS.size())
+
+	# ---------- SORTEIO ----------
+	# a alternativa certa precisa cair em todas as letras, sem favorecer uma
+	var posicoes := [0, 0, 0, 0]
+	var ids_rodada_a: Array = []
+	for i in 200:
+		GameData.sortear_perguntas("Mix")
+		for p in GameData.perguntas_rodada:
+			var alts: Array = p["alternativas"]
+			for j in alts.size():
+				if alts[j]["correta"]:
+					posicoes[j] += 1
+		if i == 0:
+			ids_rodada_a = GameData.perguntas_rodada.map(func(p): return p["id"])
+	var total_pos: int = posicoes[0] + posicoes[1] + posicoes[2] + posicoes[3]
+	_assert(posicoes.all(func(n): return n > total_pos * 0.15 and n < total_pos * 0.35),
+		"resposta certa distribuída entre A-D %s" % str(posicoes))
+	GameData.historico_ids = ids_rodada_a.duplicate()
+	GameData.sortear_perguntas("Mix")
+	var repetidas := GameData.perguntas_rodada.filter(func(p): return ids_rodada_a.has(p["id"]))
+	_assert(repetidas.is_empty(), "rodada seguinte evita perguntas vistas há pouco")
+	_assert(GameData.nome_exibicao("Historia") == "História", "categoria História exibida com acento")
 
 	print("\n== Resumo ==")
 	if falhas.is_empty():

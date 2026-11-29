@@ -80,13 +80,13 @@ func _criar_card(cat: Dictionary) -> Button:
 	linha.add_child(textos)
 
 	var lbl_nome := Label.new()
-	lbl_nome.text = nome
+	lbl_nome.text = GameData.nome_exibicao(nome)
 	lbl_nome.theme_type_variation = &"TituloCard"
 	lbl_nome.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	textos.add_child(lbl_nome)
 
 	var lbl_desc := Label.new()
-	lbl_desc.text = String(cat.get("descricao", ""))
+	lbl_desc.text = "%s · %d perguntas" % [String(cat.get("descricao", "")), _contar_perguntas(nome)]
 	lbl_desc.theme_type_variation = &"LegendaEscura"
 	lbl_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lbl_desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -98,3 +98,11 @@ func _criar_card(cat: Dictionary) -> Button:
 func _iniciar_quiz(categoria: String) -> void:
 	GameData.sortear_perguntas(categoria)
 	GameData.ir_para("res://scenes/quiz.tscn")
+
+
+func _contar_perguntas(categoria: String) -> int:
+	var n := 0
+	for p in GameData.perguntas:
+		if p.get("categoria", "") == categoria:
+			n += 1
+	return n

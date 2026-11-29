@@ -16,14 +16,14 @@ height = 1280
 fill_from = Vector2(0.15, 0)
 fill_to = Vector2(0.85, 1)
 
-[node name="Quiz" type="Control" unique_id=2121951756]
+[node name="Quiz" type="Control" unique_id=1489363247]
 layout_mode = 3
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1_w5ac1")
 
-[node name="Fundo" type="TextureRect" parent="." unique_id=887562215]
+[node name="Fundo" type="TextureRect" parent="." unique_id=153126195]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -31,7 +31,7 @@ mouse_filter = 2
 texture = SubResource("GradientTexture2D_euwqo")
 expand_mode = 1
 
-[node name="Ondas" type="TextureRect" parent="." unique_id=7326459]
+[node name="Ondas" type="TextureRect" parent="." unique_id=1236562875]
 modulate = Color(1, 1, 1, 0.032)
 layout_mode = 0
 anchor_right = 1.0
@@ -41,7 +41,7 @@ texture = ExtResource("2_m81w7")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Margem" type="MarginContainer" parent="." unique_id=1036024914]
+[node name="Margem" type="MarginContainer" parent="." unique_id=724677113]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -51,17 +51,17 @@ theme_override_constants/margin_top = 40
 theme_override_constants/margin_right = 36
 theme_override_constants/margin_bottom = 32
 
-[node name="Caixa" type="VBoxContainer" parent="Margem" unique_id=1093000549]
+[node name="Caixa" type="VBoxContainer" parent="Margem" unique_id=608181702]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 14
 
-[node name="@HBoxContainer@22" type="HBoxContainer" parent="Margem/Caixa" unique_id=1620963812]
+[node name="@HBoxContainer@44" type="HBoxContainer" parent="Margem/Caixa" unique_id=1149984929]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
 
-[node name="LblNumeroPergunta" type="Label" parent="Margem/Caixa/@HBoxContainer@22" unique_id=403234671]
+[node name="LblNumeroPergunta" type="Label" parent="Margem/Caixa/@HBoxContainer@44" unique_id=54913444]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -71,25 +71,25 @@ vertical_alignment = 1
 autowrap_mode = 3
 metadata/nome_unico = true
 
-[node name="ChipCategoria" type="PanelContainer" parent="Margem/Caixa/@HBoxContainer@22" unique_id=226924869]
+[node name="ChipCategoria" type="PanelContainer" parent="Margem/Caixa/@HBoxContainer@44" unique_id=1032257785]
 layout_mode = 2
 size_flags_horizontal = 8
 mouse_filter = 2
 theme_type_variation = &"Chip"
 
-[node name="@HBoxContainer@24" type="HBoxContainer" parent="Margem/Caixa/@HBoxContainer@22/ChipCategoria" unique_id=2072757331]
+[node name="@HBoxContainer@46" type="HBoxContainer" parent="Margem/Caixa/@HBoxContainer@44/ChipCategoria" unique_id=1188967536]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="LblCategoriaAtual" type="Label" parent="Margem/Caixa/@HBoxContainer@22/ChipCategoria/@HBoxContainer@24" unique_id=496271427]
+[node name="LblCategoriaAtual" type="Label" parent="Margem/Caixa/@HBoxContainer@44/ChipCategoria/@HBoxContainer@46" unique_id=1905191888]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Chip"
 text = "Categoria"
 
-[node name="BarraProgresso" type="ProgressBar" parent="Margem/Caixa" unique_id=1709530933]
+[node name="BarraProgresso" type="ProgressBar" parent="Margem/Caixa" unique_id=1598336673]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
@@ -97,25 +97,25 @@ mouse_filter = 2
 show_percentage = false
 metadata/nome_unico = true
 
-[node name="@HBoxContainer@27" type="HBoxContainer" parent="Margem/Caixa" unique_id=1442521167]
+[node name="@HBoxContainer@49" type="HBoxContainer" parent="Margem/Caixa" unique_id=2113918122]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 14
 
-[node name="ChipTempo" type="PanelContainer" parent="Margem/Caixa/@HBoxContainer@27" unique_id=1600404437]
+[node name="ChipTempo" type="PanelContainer" parent="Margem/Caixa/@HBoxContainer@49" unique_id=3295641]
 custom_minimum_size = Vector2(118, 0)
 layout_mode = 2
 size_flags_horizontal = 0
 mouse_filter = 2
 theme_type_variation = &"ChipEscuro"
 
-[node name="@HBoxContainer@28" type="HBoxContainer" parent="Margem/Caixa/@HBoxContainer@27/ChipTempo" unique_id=81484765]
+[node name="@HBoxContainer@50" type="HBoxContainer" parent="Margem/Caixa/@HBoxContainer@49/ChipTempo" unique_id=910415004]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="Icone" type="TextureRect" parent="Margem/Caixa/@HBoxContainer@27/ChipTempo/@HBoxContainer@28" unique_id=1204668918]
+[node name="Icone" type="TextureRect" parent="Margem/Caixa/@HBoxContainer@49/ChipTempo/@HBoxContainer@50" unique_id=2018180531]
 modulate = Color(1, 0.83137256, 0, 1)
 custom_minimum_size = Vector2(22, 22)
 layout_mode = 2
@@ -125,13 +125,13 @@ texture = ExtResource("3_xq7j8")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="LblTempo" type="Label" parent="Margem/Caixa/@HBoxContainer@27/ChipTempo/@HBoxContainer@28" unique_id=486531735]
+[node name="LblTempo" type="Label" parent="Margem/Caixa/@HBoxContainer@49/ChipTempo/@HBoxContainer@50" unique_id=187306685]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"NumeroMedio"
 text = "30"
 
-[node name="BarraTempo" type="ProgressBar" parent="Margem/Caixa/@HBoxContainer@27" unique_id=2033923914]
+[node name="BarraTempo" type="ProgressBar" parent="Margem/Caixa/@HBoxContainer@49" unique_id=167582974]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
@@ -141,23 +141,23 @@ mouse_filter = 2
 show_percentage = false
 metadata/nome_unico = true
 
-[node name="Espaco" type="Control" parent="Margem/Caixa" unique_id=1555839626]
+[node name="Espaco" type="Control" parent="Margem/Caixa" unique_id=1697232320]
 layout_mode = 2
 size_flags_vertical = 3
 size_flags_stretch_ratio = 0.4
 mouse_filter = 2
 
-[node name="CardPergunta" type="PanelContainer" parent="Margem/Caixa" unique_id=1415837478]
+[node name="CardPergunta" type="PanelContainer" parent="Margem/Caixa" unique_id=1568998107]
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"CardClaro"
 
-[node name="@VBoxContainer@31" type="VBoxContainer" parent="Margem/Caixa/CardPergunta" unique_id=2102682377]
+[node name="@VBoxContainer@53" type="VBoxContainer" parent="Margem/Caixa/CardPergunta" unique_id=783748848]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 14
 
-[node name="ImagemPergunta" type="TextureRect" parent="Margem/Caixa/CardPergunta/@VBoxContainer@31" unique_id=211006469]
+[node name="ImagemPergunta" type="TextureRect" parent="Margem/Caixa/CardPergunta/@VBoxContainer@53" unique_id=1324019988]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(0, 200)
@@ -167,7 +167,7 @@ expand_mode = 1
 stretch_mode = 5
 metadata/nome_unico = true
 
-[node name="LblPergunta" type="Label" parent="Margem/Caixa/CardPergunta/@VBoxContainer@31" unique_id=12113067]
+[node name="LblPergunta" type="Label" parent="Margem/Caixa/CardPergunta/@VBoxContainer@53" unique_id=1566971266]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Pergunta"
@@ -176,19 +176,20 @@ horizontal_alignment = 1
 autowrap_mode = 3
 metadata/nome_unico = true
 
-[node name="@Control@34" type="Control" parent="Margem/Caixa" unique_id=394618433]
+[node name="@Control@56" type="Control" parent="Margem/Caixa" unique_id=151535383]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="AltBtn0" type="Button" parent="Margem/Caixa" unique_id=1283025500]
+[node name="AltBtn0" type="Button" parent="Margem/Caixa" unique_id=635782315]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
 theme_type_variation = &"BotaoCard"
+metadata/sem_clique = true
 metadata/nome_unico = true
 
-[node name="Conteudo" type="MarginContainer" parent="Margem/Caixa/AltBtn0" unique_id=1994209902]
+[node name="Conteudo" type="MarginContainer" parent="Margem/Caixa/AltBtn0" unique_id=1106053267]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -198,19 +199,19 @@ theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 10
 
-[node name="@HBoxContainer@35" type="HBoxContainer" parent="Margem/Caixa/AltBtn0/Conteudo" unique_id=133664810]
+[node name="@HBoxContainer@57" type="HBoxContainer" parent="Margem/Caixa/AltBtn0/Conteudo" unique_id=1798226401]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 16
 
-[node name="Badge0" type="PanelContainer" parent="Margem/Caixa/AltBtn0/Conteudo/@HBoxContainer@35" unique_id=364804580]
+[node name="Badge0" type="PanelContainer" parent="Margem/Caixa/AltBtn0/Conteudo/@HBoxContainer@57" unique_id=334996488]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"Badge"
 
-[node name="@Label@36" type="Label" parent="Margem/Caixa/AltBtn0/Conteudo/@HBoxContainer@35/Badge0" unique_id=1597725638]
+[node name="@Label@58" type="Label" parent="Margem/Caixa/AltBtn0/Conteudo/@HBoxContainer@57/Badge0" unique_id=910458356]
 layout_mode = 2
 theme_type_variation = &"BadgeTexto"
 text = "A"
@@ -218,7 +219,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="AltTexto0" type="Label" parent="Margem/Caixa/AltBtn0/Conteudo/@HBoxContainer@35" unique_id=224926421]
+[node name="AltTexto0" type="Label" parent="Margem/Caixa/AltBtn0/Conteudo/@HBoxContainer@57" unique_id=214227732]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -229,7 +230,7 @@ vertical_alignment = 1
 autowrap_mode = 3
 metadata/nome_unico = true
 
-[node name="Marca0" type="TextureRect" parent="Margem/Caixa/AltBtn0/Conteudo/@HBoxContainer@35" unique_id=47440053]
+[node name="Marca0" type="TextureRect" parent="Margem/Caixa/AltBtn0/Conteudo/@HBoxContainer@57" unique_id=2062852181]
 unique_name_in_owner = true
 visible = false
 modulate = Color(0.18039216, 0.76862746, 0.41960785, 1)
@@ -242,14 +243,15 @@ expand_mode = 1
 stretch_mode = 5
 metadata/nome_unico = true
 
-[node name="AltBtn1" type="Button" parent="Margem/Caixa" unique_id=1158495803]
+[node name="AltBtn1" type="Button" parent="Margem/Caixa" unique_id=243506767]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
 theme_type_variation = &"BotaoCard"
+metadata/sem_clique = true
 metadata/nome_unico = true
 
-[node name="Conteudo" type="MarginContainer" parent="Margem/Caixa/AltBtn1" unique_id=1441468369]
+[node name="Conteudo" type="MarginContainer" parent="Margem/Caixa/AltBtn1" unique_id=493653089]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -259,19 +261,19 @@ theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 10
 
-[node name="@HBoxContainer@38" type="HBoxContainer" parent="Margem/Caixa/AltBtn1/Conteudo" unique_id=1516854903]
+[node name="@HBoxContainer@60" type="HBoxContainer" parent="Margem/Caixa/AltBtn1/Conteudo" unique_id=1632990503]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 16
 
-[node name="Badge1" type="PanelContainer" parent="Margem/Caixa/AltBtn1/Conteudo/@HBoxContainer@38" unique_id=1701342451]
+[node name="Badge1" type="PanelContainer" parent="Margem/Caixa/AltBtn1/Conteudo/@HBoxContainer@60" unique_id=1882092712]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"Badge"
 
-[node name="@Label@39" type="Label" parent="Margem/Caixa/AltBtn1/Conteudo/@HBoxContainer@38/Badge1" unique_id=1340858402]
+[node name="@Label@61" type="Label" parent="Margem/Caixa/AltBtn1/Conteudo/@HBoxContainer@60/Badge1" unique_id=2103023657]
 layout_mode = 2
 theme_type_variation = &"BadgeTexto"
 text = "B"
@@ -279,7 +281,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="AltTexto1" type="Label" parent="Margem/Caixa/AltBtn1/Conteudo/@HBoxContainer@38" unique_id=945357278]
+[node name="AltTexto1" type="Label" parent="Margem/Caixa/AltBtn1/Conteudo/@HBoxContainer@60" unique_id=927742256]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -290,7 +292,7 @@ vertical_alignment = 1
 autowrap_mode = 3
 metadata/nome_unico = true
 
-[node name="Marca1" type="TextureRect" parent="Margem/Caixa/AltBtn1/Conteudo/@HBoxContainer@38" unique_id=866664085]
+[node name="Marca1" type="TextureRect" parent="Margem/Caixa/AltBtn1/Conteudo/@HBoxContainer@60" unique_id=998865053]
 unique_name_in_owner = true
 visible = false
 modulate = Color(0.18039216, 0.76862746, 0.41960785, 1)
@@ -303,14 +305,15 @@ expand_mode = 1
 stretch_mode = 5
 metadata/nome_unico = true
 
-[node name="AltBtn2" type="Button" parent="Margem/Caixa" unique_id=396651451]
+[node name="AltBtn2" type="Button" parent="Margem/Caixa" unique_id=4824621]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
 theme_type_variation = &"BotaoCard"
+metadata/sem_clique = true
 metadata/nome_unico = true
 
-[node name="Conteudo" type="MarginContainer" parent="Margem/Caixa/AltBtn2" unique_id=43277980]
+[node name="Conteudo" type="MarginContainer" parent="Margem/Caixa/AltBtn2" unique_id=479851382]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -320,19 +323,19 @@ theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 10
 
-[node name="@HBoxContainer@41" type="HBoxContainer" parent="Margem/Caixa/AltBtn2/Conteudo" unique_id=1554754097]
+[node name="@HBoxContainer@63" type="HBoxContainer" parent="Margem/Caixa/AltBtn2/Conteudo" unique_id=1244366363]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 16
 
-[node name="Badge2" type="PanelContainer" parent="Margem/Caixa/AltBtn2/Conteudo/@HBoxContainer@41" unique_id=837162291]
+[node name="Badge2" type="PanelContainer" parent="Margem/Caixa/AltBtn2/Conteudo/@HBoxContainer@63" unique_id=697190451]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"Badge"
 
-[node name="@Label@42" type="Label" parent="Margem/Caixa/AltBtn2/Conteudo/@HBoxContainer@41/Badge2" unique_id=1464721032]
+[node name="@Label@64" type="Label" parent="Margem/Caixa/AltBtn2/Conteudo/@HBoxContainer@63/Badge2" unique_id=1780983227]
 layout_mode = 2
 theme_type_variation = &"BadgeTexto"
 text = "C"
@@ -340,7 +343,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="AltTexto2" type="Label" parent="Margem/Caixa/AltBtn2/Conteudo/@HBoxContainer@41" unique_id=1846133082]
+[node name="AltTexto2" type="Label" parent="Margem/Caixa/AltBtn2/Conteudo/@HBoxContainer@63" unique_id=1031043756]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -351,7 +354,7 @@ vertical_alignment = 1
 autowrap_mode = 3
 metadata/nome_unico = true
 
-[node name="Marca2" type="TextureRect" parent="Margem/Caixa/AltBtn2/Conteudo/@HBoxContainer@41" unique_id=779511535]
+[node name="Marca2" type="TextureRect" parent="Margem/Caixa/AltBtn2/Conteudo/@HBoxContainer@63" unique_id=1064530496]
 unique_name_in_owner = true
 visible = false
 modulate = Color(0.18039216, 0.76862746, 0.41960785, 1)
@@ -364,14 +367,15 @@ expand_mode = 1
 stretch_mode = 5
 metadata/nome_unico = true
 
-[node name="AltBtn3" type="Button" parent="Margem/Caixa" unique_id=1684595653]
+[node name="AltBtn3" type="Button" parent="Margem/Caixa" unique_id=2028233509]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
 theme_type_variation = &"BotaoCard"
+metadata/sem_clique = true
 metadata/nome_unico = true
 
-[node name="Conteudo" type="MarginContainer" parent="Margem/Caixa/AltBtn3" unique_id=354354455]
+[node name="Conteudo" type="MarginContainer" parent="Margem/Caixa/AltBtn3" unique_id=1000075593]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -381,19 +385,19 @@ theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 10
 
-[node name="@HBoxContainer@44" type="HBoxContainer" parent="Margem/Caixa/AltBtn3/Conteudo" unique_id=989316152]
+[node name="@HBoxContainer@66" type="HBoxContainer" parent="Margem/Caixa/AltBtn3/Conteudo" unique_id=384543590]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 16
 
-[node name="Badge3" type="PanelContainer" parent="Margem/Caixa/AltBtn3/Conteudo/@HBoxContainer@44" unique_id=612197958]
+[node name="Badge3" type="PanelContainer" parent="Margem/Caixa/AltBtn3/Conteudo/@HBoxContainer@66" unique_id=1561340189]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"Badge"
 
-[node name="@Label@45" type="Label" parent="Margem/Caixa/AltBtn3/Conteudo/@HBoxContainer@44/Badge3" unique_id=118652164]
+[node name="@Label@67" type="Label" parent="Margem/Caixa/AltBtn3/Conteudo/@HBoxContainer@66/Badge3" unique_id=2049181762]
 layout_mode = 2
 theme_type_variation = &"BadgeTexto"
 text = "D"
@@ -401,7 +405,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="AltTexto3" type="Label" parent="Margem/Caixa/AltBtn3/Conteudo/@HBoxContainer@44" unique_id=1685048243]
+[node name="AltTexto3" type="Label" parent="Margem/Caixa/AltBtn3/Conteudo/@HBoxContainer@66" unique_id=1087429189]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -412,7 +416,7 @@ vertical_alignment = 1
 autowrap_mode = 3
 metadata/nome_unico = true
 
-[node name="Marca3" type="TextureRect" parent="Margem/Caixa/AltBtn3/Conteudo/@HBoxContainer@44" unique_id=1183362746]
+[node name="Marca3" type="TextureRect" parent="Margem/Caixa/AltBtn3/Conteudo/@HBoxContainer@66" unique_id=1629317629]
 unique_name_in_owner = true
 visible = false
 modulate = Color(0.18039216, 0.76862746, 0.41960785, 1)
@@ -425,29 +429,29 @@ expand_mode = 1
 stretch_mode = 5
 metadata/nome_unico = true
 
-[node name="@Control@47" type="Control" parent="Margem/Caixa" unique_id=1046725997]
+[node name="@Control@69" type="Control" parent="Margem/Caixa" unique_id=1045866714]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="@HBoxContainer@48" type="HBoxContainer" parent="Margem/Caixa" unique_id=909195983]
+[node name="@HBoxContainer@70" type="HBoxContainer" parent="Margem/Caixa" unique_id=1711087020]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
 
-[node name="ChipAcertos" type="PanelContainer" parent="Margem/Caixa/@HBoxContainer@48" unique_id=408088274]
+[node name="ChipAcertos" type="PanelContainer" parent="Margem/Caixa/@HBoxContainer@70" unique_id=835361277]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 theme_type_variation = &"ChipEscuro"
 
-[node name="@HBoxContainer@49" type="HBoxContainer" parent="Margem/Caixa/@HBoxContainer@48/ChipAcertos" unique_id=330282035]
+[node name="@HBoxContainer@71" type="HBoxContainer" parent="Margem/Caixa/@HBoxContainer@70/ChipAcertos" unique_id=608602507]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="Icone" type="TextureRect" parent="Margem/Caixa/@HBoxContainer@48/ChipAcertos/@HBoxContainer@49" unique_id=1161609394]
+[node name="Icone" type="TextureRect" parent="Margem/Caixa/@HBoxContainer@70/ChipAcertos/@HBoxContainer@71" unique_id=2147065381]
 modulate = Color(0.18039216, 0.76862746, 0.41960785, 1)
 custom_minimum_size = Vector2(22, 22)
 layout_mode = 2
@@ -457,25 +461,25 @@ texture = ExtResource("4_bn6h1")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="LblAcertos" type="Label" parent="Margem/Caixa/@HBoxContainer@48/ChipAcertos/@HBoxContainer@49" unique_id=418598291]
+[node name="LblAcertos" type="Label" parent="Margem/Caixa/@HBoxContainer@70/ChipAcertos/@HBoxContainer@71" unique_id=205765984]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Placar"
 text = "Acertos: 0"
 
-[node name="ChipPontos" type="PanelContainer" parent="Margem/Caixa/@HBoxContainer@48" unique_id=337919267]
+[node name="ChipPontos" type="PanelContainer" parent="Margem/Caixa/@HBoxContainer@70" unique_id=685007161]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 theme_type_variation = &"ChipEscuro"
 
-[node name="@HBoxContainer@51" type="HBoxContainer" parent="Margem/Caixa/@HBoxContainer@48/ChipPontos" unique_id=642950661]
+[node name="@HBoxContainer@73" type="HBoxContainer" parent="Margem/Caixa/@HBoxContainer@70/ChipPontos" unique_id=1863993997]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="Icone" type="TextureRect" parent="Margem/Caixa/@HBoxContainer@48/ChipPontos/@HBoxContainer@51" unique_id=1307538143]
+[node name="Icone" type="TextureRect" parent="Margem/Caixa/@HBoxContainer@70/ChipPontos/@HBoxContainer@73" unique_id=1660848174]
 modulate = Color(1, 0.83137256, 0, 1)
 custom_minimum_size = Vector2(22, 22)
 layout_mode = 2
@@ -485,12 +489,12 @@ texture = ExtResource("5_t0h63")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="LblPontos" type="Label" parent="Margem/Caixa/@HBoxContainer@48/ChipPontos/@HBoxContainer@51" unique_id=287962486]
+[node name="LblPontos" type="Label" parent="Margem/Caixa/@HBoxContainer@70/ChipPontos/@HBoxContainer@73" unique_id=676203489]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Placar"
 text = "Pontos: 0"
 
-[node name="Timer" type="Timer" parent="." unique_id=277559272]
+[node name="Timer" type="Timer" parent="." unique_id=1491392956]
 unique_name_in_owner = true
 metadata/nome_unico = true

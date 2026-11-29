@@ -1,57 +1,60 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/home.gd" id="1_mahjx"]
-[ext_resource type="Texture2D" path="res://assets/patterns/ondas.svg" id="2_4fycn"]
-[ext_resource type="Texture2D" path="res://assets/patterns/bandeirinhas.svg" id="3_vc333"]
-[ext_resource type="Texture2D" path="res://assets/icons/play.svg" id="4_hhep5"]
-[ext_resource type="Texture2D" path="res://assets/icons/trofeu.svg" id="5_cmjdo"]
-[ext_resource type="Texture2D" path="res://assets/icons/perfil.svg" id="6_yu5fn"]
-[ext_resource type="Texture2D" path="res://assets/icons/chama.svg" id="7_ip4d6"]
+[ext_resource type="Script" path="res://scripts/home.gd" id="1_hhep5"]
+[ext_resource type="Texture2D" path="res://assets/patterns/ondas.svg" id="2_cmjdo"]
+[ext_resource type="Texture2D" path="res://assets/patterns/bandeirinhas.svg" id="3_yu5fn"]
+[ext_resource type="Texture2D" path="res://assets/icons/play.svg" id="4_ip4d6"]
+[ext_resource type="Texture2D" path="res://assets/icons/trofeu.svg" id="5_gi00y"]
+[ext_resource type="Texture2D" path="res://assets/icons/perfil.svg" id="6_rpgsi"]
+[ext_resource type="Texture2D" path="res://assets/icons/ajuda.svg" id="7_ju5sp"]
+[ext_resource type="Texture2D" path="res://assets/icons/info.svg" id="8_o7pnx"]
+[ext_resource type="Texture2D" path="res://assets/icons/chama.svg" id="9_aish6"]
+[ext_resource type="Texture2D" path="res://assets/icons/som.svg" id="10_snnha"]
 
-[sub_resource type="Gradient" id="Gradient_gi00y"]
+[sub_resource type="Gradient" id="Gradient_e42qu"]
 colors = PackedColorArray(0.06666667, 0.627451, 0.32156864, 1, 0.015686275, 0.2, 0.10980392, 1)
 
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_rpgsi"]
-gradient = SubResource("Gradient_gi00y")
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_ppa51"]
+gradient = SubResource("Gradient_e42qu")
 width = 720
 height = 1280
 fill_from = Vector2(0.15, 0)
 fill_to = Vector2(0.85, 1)
 
-[node name="Home" type="Control" unique_id=1482258716]
+[node name="Home" type="Control" unique_id=995906615]
 layout_mode = 3
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-script = ExtResource("1_mahjx")
+script = ExtResource("1_hhep5")
 
-[node name="Fundo" type="TextureRect" parent="." unique_id=2065136224]
+[node name="Fundo" type="TextureRect" parent="." unique_id=893472089]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-texture = SubResource("GradientTexture2D_rpgsi")
+texture = SubResource("GradientTexture2D_ppa51")
 expand_mode = 1
 
-[node name="Ondas" type="TextureRect" parent="." unique_id=1325981581]
+[node name="Ondas" type="TextureRect" parent="." unique_id=1144067935]
 modulate = Color(1, 1, 1, 0.032)
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-texture = ExtResource("2_4fycn")
+texture = ExtResource("2_cmjdo")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Bandeirinhas" type="TextureRect" parent="." unique_id=1978932642]
+[node name="Bandeirinhas" type="TextureRect" parent="." unique_id=1832901432]
 layout_mode = 0
 anchor_right = 1.0
 offset_bottom = 92.0
 mouse_filter = 2
-texture = ExtResource("3_vc333")
+texture = ExtResource("3_yu5fn")
 expand_mode = 1
 
-[node name="Margem" type="MarginContainer" parent="." unique_id=1393206729]
+[node name="Margem" type="MarginContainer" parent="." unique_id=2048124811]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -61,13 +64,13 @@ theme_override_constants/margin_top = 118
 theme_override_constants/margin_right = 36
 theme_override_constants/margin_bottom = 48
 
-[node name="Caixa" type="VBoxContainer" parent="Margem" unique_id=1220689758]
+[node name="Caixa" type="VBoxContainer" parent="Margem" unique_id=1172861310]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 18
 alignment = 1
 
-[node name="LblTitulo" type="Label" parent="Margem/Caixa" unique_id=1165760380]
+[node name="LblTitulo" type="Label" parent="Margem/Caixa" unique_id=1435145600]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TituloJogo"
@@ -78,7 +81,7 @@ horizontal_alignment = 1
 autowrap_mode = 3
 metadata/nome_unico = true
 
-[node name="LblSubtitulo" type="Label" parent="Margem/Caixa" unique_id=1160463311]
+[node name="LblSubtitulo" type="Label" parent="Margem/Caixa" unique_id=1151940389]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Subtitulo"
@@ -88,12 +91,12 @@ horizontal_alignment = 1
 autowrap_mode = 3
 metadata/nome_unico = true
 
-[node name="Espaco" type="Control" parent="Margem/Caixa" unique_id=2060490270]
+[node name="Espaco" type="Control" parent="Margem/Caixa" unique_id=385900300]
 custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="BtnJogar" type="Button" parent="Margem/Caixa" unique_id=269940587]
+[node name="BtnJogar" type="Button" parent="Margem/Caixa" unique_id=1538377661]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
@@ -103,11 +106,11 @@ theme_override_colors/icon_pressed_color = Color(0, 0.15294118, 0.4627451, 1)
 theme_override_colors/icon_hover_color = Color(0, 0.15294118, 0.4627451, 1)
 theme_override_constants/icon_max_width = 38
 text = "JOGAR"
-icon = ExtResource("4_hhep5")
+icon = ExtResource("4_ip4d6")
 alignment = 0
 metadata/nome_unico = true
 
-[node name="BtnRanking" type="Button" parent="Margem/Caixa" unique_id=1865398276]
+[node name="BtnRanking" type="Button" parent="Margem/Caixa" unique_id=1530655185]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 70)
 layout_mode = 2
@@ -116,11 +119,11 @@ theme_override_colors/icon_pressed_color = Color(1, 0.83137256, 0, 1)
 theme_override_colors/icon_hover_color = Color(1, 0.83137256, 0, 1)
 theme_override_constants/icon_max_width = 30
 text = "Ranking"
-icon = ExtResource("5_cmjdo")
+icon = ExtResource("5_gi00y")
 alignment = 0
 metadata/nome_unico = true
 
-[node name="BtnPerfil" type="Button" parent="Margem/Caixa" unique_id=69880682]
+[node name="BtnPerfil" type="Button" parent="Margem/Caixa" unique_id=1227417650]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 70)
 layout_mode = 2
@@ -129,11 +132,44 @@ theme_override_colors/icon_pressed_color = Color(1, 0.972549, 0.90588236, 1)
 theme_override_colors/icon_hover_color = Color(1, 0.972549, 0.90588236, 1)
 theme_override_constants/icon_max_width = 30
 text = "Perfil"
-icon = ExtResource("6_yu5fn")
+icon = ExtResource("6_rpgsi")
 alignment = 0
 metadata/nome_unico = true
 
-[node name="ChipStreak" type="PanelContainer" parent="." unique_id=500081733]
+[node name="@HBoxContainer@7" type="HBoxContainer" parent="Margem/Caixa" unique_id=1255833077]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="BtnComoJogar" type="Button" parent="Margem/Caixa/@HBoxContainer@7" unique_id=1778184625]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BotaoFantasma"
+theme_override_colors/icon_normal_color = Color(1, 0.972549, 0.90588236, 1)
+theme_override_colors/icon_pressed_color = Color(1, 0.972549, 0.90588236, 1)
+theme_override_colors/icon_hover_color = Color(1, 0.972549, 0.90588236, 1)
+theme_override_constants/icon_max_width = 24
+text = "Como jogar"
+icon = ExtResource("7_ju5sp")
+metadata/nome_unico = true
+
+[node name="BtnSobre" type="Button" parent="Margem/Caixa/@HBoxContainer@7" unique_id=1880417643]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"BotaoFantasma"
+theme_override_colors/icon_normal_color = Color(1, 0.972549, 0.90588236, 1)
+theme_override_colors/icon_pressed_color = Color(1, 0.972549, 0.90588236, 1)
+theme_override_colors/icon_hover_color = Color(1, 0.972549, 0.90588236, 1)
+theme_override_constants/icon_max_width = 24
+text = "Sobre"
+icon = ExtResource("8_o7pnx")
+metadata/nome_unico = true
+
+[node name="ChipStreak" type="PanelContainer" parent="." unique_id=1627029994]
 layout_mode = 0
 anchor_left = 1.0
 anchor_right = 1.0
@@ -145,43 +181,248 @@ size_flags_horizontal = 4
 mouse_filter = 2
 theme_type_variation = &"Chip"
 
-[node name="@HBoxContainer@7" type="HBoxContainer" parent="ChipStreak" unique_id=2066161877]
+[node name="@HBoxContainer@10" type="HBoxContainer" parent="ChipStreak" unique_id=623784797]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="Icone" type="TextureRect" parent="ChipStreak/@HBoxContainer@7" unique_id=490329183]
+[node name="Icone" type="TextureRect" parent="ChipStreak/@HBoxContainer@10" unique_id=2124242275]
 modulate = Color(1, 0.41960785, 0.20784314, 1)
 custom_minimum_size = Vector2(22, 22)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-texture = ExtResource("7_ip4d6")
+texture = ExtResource("9_aish6")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="StreakLabel" type="Label" parent="ChipStreak/@HBoxContainer@7" unique_id=2060387875]
+[node name="StreakLabel" type="Label" parent="ChipStreak/@HBoxContainer@10" unique_id=359056075]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Chip"
 text = "0 dias"
 
-[node name="PainelNome" type="Control" parent="." unique_id=845075354]
+[node name="BtnSom" type="Button" parent="." unique_id=555317857]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 0
+offset_left = 36.0
+offset_top = 30.0
+offset_right = 36.0
+offset_bottom = 30.0
+tooltip_text = "Ligar/desligar som"
+theme_type_variation = &"BotaoFantasma"
+theme_override_colors/icon_normal_color = Color(1, 0.972549, 0.90588236, 1)
+theme_override_colors/icon_pressed_color = Color(1, 0.972549, 0.90588236, 1)
+theme_override_colors/icon_hover_color = Color(1, 0.972549, 0.90588236, 1)
+theme_override_constants/icon_max_width = 26
+icon = ExtResource("10_snnha")
+metadata/nome_unico = true
+
+[node name="PainelComoJogar" type="Control" parent="." unique_id=553415522]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+metadata/nome_unico = true
+
+[node name="Escurecer" type="ColorRect" parent="PainelComoJogar" unique_id=197271001]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="MargemModal" type="MarginContainer" parent="PainelComoJogar" unique_id=1866270025]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 110
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 110
+
+[node name="Cartao" type="PanelContainer" parent="PainelComoJogar/MargemModal" unique_id=370156906]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Modal"
+
+[node name="@VBoxContainer@15" type="VBoxContainer" parent="PainelComoJogar/MargemModal/Cartao" unique_id=747017905]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="@HBoxContainer@16" type="HBoxContainer" parent="PainelComoJogar/MargemModal/Cartao/@VBoxContainer@15" unique_id=1045104265]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Icone" type="TextureRect" parent="PainelComoJogar/MargemModal/Cartao/@VBoxContainer@15/@HBoxContainer@16" unique_id=786527991]
+modulate = Color(0.043137256, 0.47843137, 0.24313726, 1)
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("7_ju5sp")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="@Label@17" type="Label" parent="PainelComoJogar/MargemModal/Cartao/@VBoxContainer@15/@HBoxContainer@16" unique_id=1204787534]
+layout_mode = 2
+theme_type_variation = &"TituloCard"
+text = "Como jogar"
+vertical_alignment = 1
+
+[node name="Rolagem" type="ScrollContainer" parent="PainelComoJogar/MargemModal/Cartao/@VBoxContainer@15" unique_id=1608974665]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Conteudo" type="VBoxContainer" parent="PainelComoJogar/MargemModal/Cartao/@VBoxContainer@15/Rolagem" unique_id=1824135078]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="@Label@21" type="Label" parent="PainelComoJogar/MargemModal/Cartao/@VBoxContainer@15/Rolagem/Conteudo" unique_id=1553271760]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.0627451, 0.15686275, 0.105882354, 1)
+text = "1. Toque em JOGAR e escolha uma categoria: Geografia, História ou Folclore. O Mix mistura todas.
+
+2. Cada rodada tem 5 perguntas, e você tem 30 segundos para responder cada uma.
+
+3. Acertou? Ganha 100 pontos, mais um bônus de até 50 se responder rápido.
+
+4. Errou ou o tempo acabou? O jogo mostra a resposta certa. No fim da rodada dá para revisar todas as perguntas.
+
+5. Jogue todo dia para aumentar sua sequência de dias, que aparece no canto da tela inicial.
+
+6. Junte pontos e partidas para liberar as conquistas do seu Perfil."
+autowrap_mode = 3
+
+[node name="BtnFecharComoJogar" type="Button" parent="PainelComoJogar/MargemModal/Cartao/@VBoxContainer@15" unique_id=135448270]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_type_variation = &"BotaoPrimario"
+text = "Fechar"
+metadata/nome_unico = true
+
+[node name="PainelSobre" type="Control" parent="." unique_id=1157521784]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+metadata/nome_unico = true
+
+[node name="Escurecer" type="ColorRect" parent="PainelSobre" unique_id=85308948]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="MargemModal" type="MarginContainer" parent="PainelSobre" unique_id=55587614]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 110
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 110
+
+[node name="Cartao" type="PanelContainer" parent="PainelSobre/MargemModal" unique_id=1226628329]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Modal"
+
+[node name="@VBoxContainer@23" type="VBoxContainer" parent="PainelSobre/MargemModal/Cartao" unique_id=2041752265]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="@HBoxContainer@24" type="HBoxContainer" parent="PainelSobre/MargemModal/Cartao/@VBoxContainer@23" unique_id=1252597908]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Icone" type="TextureRect" parent="PainelSobre/MargemModal/Cartao/@VBoxContainer@23/@HBoxContainer@24" unique_id=809081980]
+modulate = Color(0.043137256, 0.47843137, 0.24313726, 1)
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("8_o7pnx")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="@Label@25" type="Label" parent="PainelSobre/MargemModal/Cartao/@VBoxContainer@23/@HBoxContainer@24" unique_id=2010978523]
+layout_mode = 2
+theme_type_variation = &"TituloCard"
+text = "Sobre o jogo"
+vertical_alignment = 1
+
+[node name="Rolagem" type="ScrollContainer" parent="PainelSobre/MargemModal/Cartao/@VBoxContainer@23" unique_id=1060478713]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Conteudo" type="VBoxContainer" parent="PainelSobre/MargemModal/Cartao/@VBoxContainer@23/Rolagem" unique_id=1858329343]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="@Label@29" type="Label" parent="PainelSobre/MargemModal/Cartao/@VBoxContainer@23/Rolagem/Conteudo" unique_id=1939218080]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.0627451, 0.15686275, 0.105882354, 1)
+text = "O Desafio Brasilis é um jogo educativo sobre a geografia, a história e o folclore do Brasil, feito para estudantes de 11 a 14 anos.
+
+É um Projeto de Extensão da UniFil, alinhado à ODS 4 (Educação de Qualidade): um recurso gratuito, que roda no navegador e pode ser usado na escola ou em casa.
+
+Equipe
+Henan Heiiji Shirahige: desenvolvimento
+Mateus Henrique: conteúdo e documentação
+
+Feito com Godot Engine 4. Fontes Baloo 2 e Nunito (SIL Open Font License). Ícones e sons criados para o projeto.
+
+Seu progresso fica salvo só neste aparelho. Nenhum dado é enviado pela internet.
+
+Versão 1.0"
+autowrap_mode = 3
+
+[node name="BtnFecharSobre" type="Button" parent="PainelSobre/MargemModal/Cartao/@VBoxContainer@23" unique_id=502445641]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_type_variation = &"BotaoPrimario"
+text = "Fechar"
+metadata/nome_unico = true
+
+[node name="PainelNome" type="Control" parent="." unique_id=81134783]
 unique_name_in_owner = true
 anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 metadata/nome_unico = true
 
-[node name="Escurecer" type="ColorRect" parent="PainelNome" unique_id=609446340]
+[node name="Escurecer" type="ColorRect" parent="PainelNome" unique_id=57053698]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0, 0, 0, 0.55)
 
-[node name="CentroModal" type="MarginContainer" parent="PainelNome" unique_id=2034757708]
+[node name="CentroModal" type="MarginContainer" parent="PainelNome" unique_id=201415261]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -191,41 +432,41 @@ theme_override_constants/margin_top = 380
 theme_override_constants/margin_right = 48
 theme_override_constants/margin_bottom = 380
 
-[node name="CartaoNome" type="PanelContainer" parent="PainelNome/CentroModal" unique_id=1495749858]
+[node name="CartaoNome" type="PanelContainer" parent="PainelNome/CentroModal" unique_id=1842792690]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"Modal"
 
-[node name="@VBoxContainer@11" type="VBoxContainer" parent="PainelNome/CentroModal/CartaoNome" unique_id=969622897]
+[node name="@VBoxContainer@31" type="VBoxContainer" parent="PainelNome/CentroModal/CartaoNome" unique_id=448908434]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 16
 
-[node name="@HBoxContainer@12" type="HBoxContainer" parent="PainelNome/CentroModal/CartaoNome/@VBoxContainer@11" unique_id=145045357]
+[node name="@HBoxContainer@32" type="HBoxContainer" parent="PainelNome/CentroModal/CartaoNome/@VBoxContainer@31" unique_id=377770472]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
 alignment = 1
 
-[node name="Icone" type="TextureRect" parent="PainelNome/CentroModal/CartaoNome/@VBoxContainer@11/@HBoxContainer@12" unique_id=800214549]
+[node name="Icone" type="TextureRect" parent="PainelNome/CentroModal/CartaoNome/@VBoxContainer@31/@HBoxContainer@32" unique_id=181081386]
 modulate = Color(0.043137256, 0.47843137, 0.24313726, 1)
 custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-texture = ExtResource("6_yu5fn")
+texture = ExtResource("6_rpgsi")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="@Label@13" type="Label" parent="PainelNome/CentroModal/CartaoNome/@VBoxContainer@11" unique_id=18155406]
+[node name="@Label@33" type="Label" parent="PainelNome/CentroModal/CartaoNome/@VBoxContainer@31" unique_id=655063537]
 layout_mode = 2
 theme_type_variation = &"TituloCard"
 text = "Como podemos te chamar?"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="NomeInput" type="LineEdit" parent="PainelNome/CentroModal/CartaoNome/@VBoxContainer@11" unique_id=1719216259]
+[node name="NomeInput" type="LineEdit" parent="PainelNome/CentroModal/CartaoNome/@VBoxContainer@31" unique_id=719957619]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 62)
 layout_mode = 2
@@ -234,7 +475,7 @@ alignment = 1
 max_length = 18
 metadata/nome_unico = true
 
-[node name="BtnConfirmarNome" type="Button" parent="PainelNome/CentroModal/CartaoNome/@VBoxContainer@11" unique_id=1082449956]
+[node name="BtnConfirmarNome" type="Button" parent="PainelNome/CentroModal/CartaoNome/@VBoxContainer@31" unique_id=1473677811]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 68)
 layout_mode = 2

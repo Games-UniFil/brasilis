@@ -106,9 +106,12 @@ func _mostrar_pergunta() -> void:
 		return
 
 	_limpar_feedback()
+	# o botão clicado na pergunta anterior ficaria com a borda de foco e
+	# pareceria uma resposta já marcada
+	get_viewport().gui_release_focus()
 
 	lbl_numero.text = "Pergunta %d de %d" % [GameData.indice_pergunta + 1, GameData.total_perguntas_rodada()]
-	lbl_categoria.text = String(pergunta.get("categoria", ""))
+	lbl_categoria.text = GameData.nome_exibicao(String(pergunta.get("categoria", "")))
 	barra_progresso.max_value = GameData.total_perguntas_rodada()
 	barra_progresso.value = GameData.indice_pergunta + 1
 	lbl_pergunta.text = String(pergunta.get("texto", ""))
@@ -163,6 +166,8 @@ func _on_timer_tick() -> void:
 		timer.stop()
 		respondida = true
 		_travar_botoes()
+		GameData.registrar_resposta(false, 0.0, "")
+		GameData.tocar("erro")
 		_marcar_correta()
 		await get_tree().create_timer(PAUSA_FEEDBACK).timeout
 		_ir_para_proxima()
@@ -186,6 +191,8 @@ func _atualizar_tempo_visual() -> void:
 	# batida do relógio nos últimos 10 segundos
 	if tempo_restante <= 10 and tempo_restante > 0 and not respondida:
 		Anim.bater(lbl_tempo, 1.18)
+		if tempo_restante <= 5:
+			GameData.tocar("tique")
 
 
 func _on_alternativa_pressed(indice: int) -> void:
@@ -200,7 +207,8 @@ func _on_alternativa_pressed(indice: int) -> void:
 	var escolhida: Dictionary = alternativas[indice]
 	var correta := bool(escolhida.get("correta", false))
 
-	GameData.registrar_resposta(correta, float(tempo_restante))
+	GameData.registrar_resposta(correta, float(tempo_restante), String(escolhida.get("texto", "")))
+	GameData.tocar("acerto" if correta else "erro")
 
 	_pintar_alternativa(indice, correta)
 	if not correta:

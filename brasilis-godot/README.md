@@ -16,7 +16,7 @@ Entregar uma versão funcional e jogável do "Desafio Brasilis" com todas as
 mecânicas essenciais implementadas e navegação completa entre as telas,
 para a entrega de **Práticas de Extensão II: Desenvolvimento**.
 
-## 2. Escopo (MVP desta entrega)
+## 2. Escopo (versão 1.0)
 
 - Quiz de múltipla escolha (4 alternativas), rodadas de 5 perguntas.
 - 3 categorias (Geografia, História, Folclore) + modo Mix.
@@ -26,10 +26,18 @@ para a entrega de **Práticas de Extensão II: Desenvolvimento**.
 - Ranking local (melhores pontuações salvas no dispositivo).
 - Perfil com estatísticas e conquistas.
 - Nome do jogador local (sem login/senha — não há conta nem servidor).
+- Alternativas embaralhadas a cada rodada (no JSON a certa caía quase
+  sempre na letra B) e sorteio que evita repetir perguntas vistas há pouco.
+- Revisão das respostas no fim da rodada: cada pergunta, a resposta dada e a
+  certa, com a imagem quando houver.
+- Aviso de conquista nova no Resultado.
+- Efeitos sonoros (acerto, erro, clique, relógio nos últimos 5s, vitória,
+  conquista) com botão para ligar/desligar, salvo no dispositivo.
+- Telas "Como jogar" e "Sobre" (equipe, UniFil, ODS 4, licenças).
 
-Fora do escopo desta entrega (ver "Limitações e melhorias futuras"):
-diagramas formais (caso de uso), GDD completo, exportação final e
-publicação em apps.unifil.tech, relatório de impacto social.
+A documentação formal (GDD, caso de uso, visão) foi entregue no Classroom
+da 2ª etapa. Ficam para a 4ª etapa: publicação em apps.unifil.tech e
+relatório de impacto social.
 
 ## 3. Estrutura de cenas/arquivos
 
@@ -39,7 +47,8 @@ icon.svg                 # ícone do projeto
 data/perguntas.json      # banco de perguntas + categorias (dados do jogo)
 theme/brasilis.tres      # TEMA GLOBAL — paleta, fontes, botões (gerado)
 assets/fonts/            # Baloo 2 (títulos) e Nunito (corpo), ambas SIL OFL
-assets/icons/            # 16 ícones vetoriais próprios (SVG)
+assets/icons/            # 20 ícones vetoriais próprios (SVG)
+assets/sons/             # efeitos sonoros (WAV), gerados por tools/gerar_sons.py
 assets/patterns/         # ondas do calçadão + bandeirinhas de festa junina
 assets/images/           # bandeiras, monumentos, personalidades, mapas
 scenes/
@@ -59,6 +68,8 @@ tools/
   build_scenes.gd         # gera as .tscn por código (ferramenta de dev)
   test_flow.gd/.tscn      # teste de lógica e navegação (ver seção 7)
   test_clicks.gd/.tscn    # teste de clique real do mouse (ver seção 7)
+  capturar_telas.gd/.tscn # PNG de cada tela em capturas/ (precisa de janela)
+  gerar_sons.py           # sintetiza os efeitos sonoros de assets/sons/
 ```
 
 Fluxo de navegação (todas via `GameData.ir_para(caminho)` →
@@ -118,12 +129,15 @@ Home ──▶ Categorias ──▶ Quiz ──▶ Resultado ──┬──▶ 
 Testado headless (sem interface gráfica) com os binários oficiais do Godot
 **4.3** e **4.7.2**. São duas suítes com propósitos diferentes:
 
-**`tools/test_flow.tscn` — lógica e navegação** (33 asserções)
+**`tools/test_flow.tscn` — lógica e navegação** (42 asserções)
 Roda uma partida completa ponta a ponta (Home → nome → Categorias →
 Quiz 5/5 → Resultado → Ranking → Home → Perfil) validando estado e UI.
-Dispara os sinais `pressed` por código.
+Dispara os sinais `pressed` por código. Também confere a revisão de
+respostas, o aviso de conquista nova, que a resposta certa se distribui
+entre A–D em 200 sorteios e que a rodada seguinte evita perguntas repetidas.
 
-**`tools/test_clicks.tscn` — clicabilidade real** (15 asserções)
+**`tools/test_clicks.tscn` — clicabilidade real** (25 asserções, incluindo
+abrir e fechar os modais Como jogar, Sobre e Revisar respostas)
 Injeta eventos de mouse de verdade no viewport, na posição real de cada
 botão na tela, e verifica se o clique chega. Existe porque o `test_flow`
 sozinho **não pega botão coberto por outro nó**: emitir o sinal por código
@@ -255,16 +269,17 @@ registra tudo no `_add()`, recursivamente.
 ## 9. Limitações e melhorias futuras
 
 - **Visual**: identidade "festivo brasileiro" implementada — tema global,
-  fontes próprias (Baloo 2 + Nunito), 16 ícones vetoriais, padrões de fundo
+  fontes próprias (Baloo 2 + Nunito), 20 ícones vetoriais, padrões de fundo
   e animações (transição entre telas, entrada em cascata, feedback de
-  acerto/erro, contadores animados, timer pulsante). O que ainda falta é
+  acerto/erro, contadores animados, timer pulsante) e efeitos sonoros. O que ainda falta é
   ilustração autoral e ajuste fino para telas de proporção muito diferente.
 - **Export**: exportação Web/HTML5 concluída e validada (seções 7 e 10).
   Publicação em apps.unifil.tech, se exigida, ainda não foi feita (o
   GitHub Pages cobre a entrega desta etapa).
-- **Documentação formal**: GDD completo, diagrama de caso de uso e
-  wireframes formais ainda precisam ser produzidos para o portfólio
-  (parte da 2ª entrega — se ainda pendente, vale revisar).
+- **Documentação formal**: GDD, caso de uso e visão entregues no
+  Classroom (2ª etapa); vale linkar no portfólio.
+- **Conteúdo**: 59 perguntas. Mais perguntas por categoria deixariam as
+  rodadas menos repetitivas para quem joga todo dia.
 - **Ranking**: é local ao dispositivo (por regra da extensão, não pode
   haver ranking online/servidor). Isso é uma limitação técnica esperada,
   não um bug.
